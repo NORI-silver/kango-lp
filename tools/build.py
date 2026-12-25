@@ -40,7 +40,7 @@ qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}">
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<section class="hero bleed"><img src="/img/yoru.svg" width="1600" height="900" alt="夜の町で、明かりのついた家へ自転車で向かう訪問看護師の絵" fetchpriority="high"><div class="tx"><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>働く前に知りたいことを、写真といっしょに。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a></div></section>'
+f'<section class="hero bleed"><img src="/img/kangoshi.jpg" width="1344" height="756" alt="タブレットを手に、笑顔で働く看護師" fetchpriority="high"><div class="tx"><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>働く前に知りたいことを、写真といっしょに。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a></div></section>'
 +(J.MIHON if SAMPLE else '')+J.listing(JOBS)
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW
@@ -63,5 +63,5 @@ f'<section class="hero bleed"><img src="/img/yoru.svg" width="1600" height="900"
 J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
 '<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['誤りの連絡','<a href="https://github.com/NORI-silver/kango-lp/issues">GitHubの連絡ページ</a>から。公開の場なので、個人情報は書かないでください']])+JA)]
-site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS,[('/#jobs','求人をさがす'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。写真はイメージです。求人ページの写真は、事業所から受け取ったものです。</p>',kango)
+site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS,[('/#jobs','求人をさがす'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人ページの写真は、事業所から受け取ったものです。</p>',kango)
 J.photos(JOBS,OUT)

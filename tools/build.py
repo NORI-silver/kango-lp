@@ -3,11 +3,11 @@ import json,html,os,shutil,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
-DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/contact/','/guide/oncall-nashi/','/guide/60sai/')}
+DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/contact/','/toi/','/guide/oncall-nashi/','/guide/60sai/')}
 import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv
-# --toi：まとめて問い合わせる見本を入れる（確認用。公開用のフォルダへコピーしない）
+# --toi：サイトが受け取って届ける形の見本（/toi/send/）を入れる（確認用。公開用のフォルダへコピーしない）
 TOI_ON='--toi' in sys.argv
 og=lambda p,x:x[0]['image'][0].split('.com')[1] if x and x[0] else '/img/og.jpg'
 def site(out,host,lang,name,head,css,nav,foot,pages):
@@ -64,7 +64,7 @@ kango=[
 +'<h2>応募の前に決めておくと、迷わない3つ</h2>'+L(['週に何日、何時間までなら、翌日に疲れが残らないか','できない動作（重い介助、夜の運転など）は何か','収入の目標。年金を受け取っている人は、働き方で受取額が変わることがあるため、年金事務所で確かめる'],'ol')+'<a class="go" href="/check/">面接で聞く質問を選ぶ</a>'+FIND+SR),
 ('/check/','訪問看護の面接で聞く質問リスト｜選んでコピーできる','訪問看護の面接で聞きたい12の質問。オンコール、同行訪問、訪問件数、退職者数など、気になるものを選んでコピーできます。',
 '<h1>面接で聞く質問リスト</h1><p>気になるものを選んで、最後のボタンを押してください。5つほどに絞ると、面接で聞きやすくなります。選んだ内容は、どこにも送られません。</p>'+qbox+'''<p style="margin-top:24px"><button id="b">選んだ質問をコピーする</button></p><div id="o" hidden aria-live="polite"></div><h2>聞きにくいときの言い方</h2><p>「長く続けたいので、働き方を具体的に教えてください」と先に伝えると、条件だけを気にしている印象になりにくくなります。</p><script>document.getElementById('b').onclick=async e=>{const o=document.getElementById('o'),q=[...document.querySelectorAll('.c input:checked')].map(x=>'・'+x.value);o.hidden=false;if(!q.length){o.textContent='質問を1つ以上選んでください。';return}o.textContent=q.join('\\n');try{await navigator.clipboard.writeText(o.textContent);e.target.textContent='コピーしました'}catch{e.target.textContent='下の文を長押しでコピーしてください'}setTimeout(()=>e.target.textContent='選んだ質問をコピーする',2500)}</script>'''),
-J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],*([Q.page(JOBS),Q.page(JOBS,True)] if TOI_ON else []),
+J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],*([Q.page(JOBS)] if JOBS else []),*([Q.page(JOBS,False)] if TOI_ON else []),
 ('/contact/','お問い合わせ｜訪問看護の求人と転職ガイド','求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面から送れます。',
 f'<h1>お問い合わせ</h1><p>求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面で書いて送れます。お名前とメールアドレスは、返信だけに使います。フォームはGoogleのしくみを使っています。</p><p>求人への応募は、ここではなく、各求人ページにある事業所の連絡先へお願いします。求人の掲載は、<a href="/keisai/">掲載の案内</a>から申し込めます。</p><div class="fm s wide"><iframe src="{TOI}?embedded=true" title="お問い合わせフォーム" loading="lazy"></iframe></div>'),
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
@@ -73,5 +73,5 @@ site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.
 J.photos(JOBS,OUT)
 if TOI_ON:
     for j in JOBS:
-        p=f'{OUT}/jobs/{j["id"]}/index.html';t=open(p).read();b=f'<a class="go" href="/toi/#{j["id"]}">まとめて問い合わせる</a>'
-        t=t.replace('</dl><a class="go"','</dl>'+b+'<a class="go"',1);t=re.sub(r'(<div class="bar" id="bar">).*?</a>',lambda m:m[1]+b,t,count=1).replace('応募は、事業所へ直接お願いします。このサイトは、応募する人の情報を受け取りません。','まとめての問い合わせでは、選んだ事業所だけに内容が届きます。');open(p,'w').write(t)
+        p=f'{OUT}/jobs/{j["id"]}/index.html';t=open(p).read().replace('href="/toi/#','href="/toi/send/#')
+        open(p,'w').write(t)

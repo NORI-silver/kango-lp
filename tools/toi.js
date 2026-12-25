@@ -3,7 +3,8 @@
 const R=document.getElementById('toi'),$=s=>R.querySelector(s),$$=s=>[...R.querySelectorAll(s)],copy=R.classList.contains('cp'),F=$('form');
 const today=new Date(Date.now()+324e5).toISOString().slice(0,10),ls=$('.ls'),id=location.hash.slice(1);
 let all=$$('.cd').filter(x=>x.dataset.u>=today||(x.remove(),0));
-const base=all.find(x=>x.dataset.i===id)||all[0];if(!base)return;
+const base=all.find(x=>x.dataset.i===id);if(!base){$('.st').hidden=true;return}
+$('[data-q="0"]').hidden=true;$('[data-q="1"]').hidden=false;
 const b=base.dataset,box=x=>x.querySelector('input');
 $('.fr').hidden=false;$('.fr b').textContent=b.s;$('.fr span').textContent=base.querySelector('.tt span').textContent;
 // 近さ。地域、働き方、オンコール、特徴の順に見る。同じ事業所は重ねて出さない
@@ -20,9 +21,10 @@ ls.textContent='';
 for(const{x,w}of A){for(const t of w.slice(0,3)){const s=document.createElement('span');s.textContent=t;x.querySelector('.wy').append(s)}ls.append(x)}
 A.forEach(({x},i)=>x.hidden=i>3);const al=$('.al');al.hidden=A.length<5;al.onclick=()=>{A.forEach(({x})=>x.hidden=false);al.hidden=true;box(A[4].x).focus()};
 const to=()=>[base,...A.map(a=>a.x).filter(x=>box(x).checked)];
+const done=new Set;
 const draw=()=>{const n=to().length;$('#nx').textContent=n>1?`${n}か所を選んで次へ`:'この1か所だけで次へ';for(const x of $$('.num'))x.textContent=n+'か所';if(!copy)$('#send').textContent=`${n}か所に送る（見本）`;
   for(const u of $$('.to')){u.textContent='';for(const x of to()){const l=document.createElement('li'),t=document.createElement('b');t.textContent=x.dataset.s;l.append(t);
-    if(copy){const a=document.createElement('a');a.href=x.dataset.h;a.target='_blank';a.rel='noopener';a.textContent='公式ページを開く';l.append(a);if(x.dataset.n){const p=document.createElement('a');p.href='tel:'+x.dataset.n;p.textContent=x.dataset.n;l.append(p)}}
+    if(copy){const a=document.createElement('a');a.href=x.dataset.h;a.target='_blank';a.rel='noopener';a.textContent=/^http/.test(x.dataset.h)?'公式ページを開く':'求人ページを開く';const d=document.createElement('span');d.className='dn';d.textContent=done.has(x)?'開きました':'';a.onclick=()=>{done.add(x);d.textContent='開きました'};l.append(a);if(x.dataset.n){const p=document.createElement('a');p.href='tel:'+x.dataset.n;p.textContent=x.dataset.n;l.append(p)}l.append(d)}
     else if(x!==base&&u.closest('[data-q="3"]')){const c=document.createElement('button');c.type='button';c.textContent='外す';c.setAttribute('aria-label',x.dataset.s+'を外す');c.onclick=()=>{box(x).checked=false;$('#ok').checked=false;draw();$('[data-q="3"] h2').focus()};l.append(c)}
     u.append(l)}}};
 const val=k=>{const v=F.elements[k];return v?(v.value||'').trim():''},ask=()=>[...F.querySelectorAll('[name=ask]:checked')].map(x=>x.value);
@@ -41,7 +43,7 @@ F.onsubmit=ev=>{ev.preventDefault();const bad=[];
   const f=bad.find(Boolean);if(f){F.querySelector(`[name=${f}]`).focus();return}go(A.length?2:3)};
 F.oninput=e=>{const p=$('#er-'+e.target.name);if(p&&!p.hidden)err(e.target.name,'')};ls.onchange=draw;$('#nx').onclick=()=>go(3);
 for(const x of $$('.bk'))x.onclick=()=>go(cur===3&&!A.length?1:cur-1);
-if(copy)$('#cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('#tx').textContent)}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents($('#tx'));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch{ok=false}}$('#cped').textContent=ok?'コピーしました。上の公式ページを開いて、貼り付けてください。':'コピーできませんでした。文を長押しして選んでください。'};
+if(copy)$('#cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('#tx').textContent)}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents($('#tx'));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch{ok=false}}$('#cped').textContent=ok?'コピーしました。下の公式ページを開いて、貼り付けてください。':'コピーできませんでした。文を長押しして選んでください。'};
 else $('#send').onclick=()=>{const m=$('#ok').checked?'':'送る先を確かめて、チェックを入れてください',p=$('#er-ok');p.textContent=m;p.hidden=!m;if(m)$('#ok').focus();else go(4)};
 const ot=$('.ot');if(ot)ot.hash=b.i;draw();$$('.st li')[0].classList.add('on');
 })()

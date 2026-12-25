@@ -94,20 +94,20 @@ def listing(js):
 WEBNOTE='公式の採用ページに出ている内容を、このサイトがまとめたものです。事業所から依頼を受けた掲載ではありません。'
 def page_web(j,sample=False):
     t=j.get('apply_tel');go=f'<a class="go" href="{e(j["src"])}" rel="noopener">公式の採用ページを見る</a>'
-    ap=f'<aside class="ap" id="ap"><dl><div><dt>賃金</dt><dd class="pay">{e(j["pay"])}</dd></div><div><dt>働き方</dt><dd>{j["emp"]}・{ONC[j["oncall"]]}</dd></div></dl>{go}'+(f'<p>電話：<a href="tel:{t}">{t}</a></p>' if t else '')+'<p class="n">応募は、事業所へ直接お願いします。このサイトは、応募する人の情報を受け取りません。</p></aside>'
+    ap=f'<aside class="ap" id="ap"><dl><div><dt>賃金</dt><dd class="pay">{e(j["pay"])}</dd></div><div><dt>働き方</dt><dd>{j["emp"]}・{ONC[j["oncall"]]}</dd></div></dl>{go}<a class="go ln2" href="/toi/#{j["id"]}">まとめて問い合わせる</a>'+(f'<p>電話：<a href="tel:{t}">{t}</a></p>' if t else '')+'<p class="n">応募は、事業所へ直接お願いします。このサイトは、応募する人の情報を受け取りません。</p></aside>'
     body=f'<div class="jh wide"><h1>{e(j["title"])}</h1><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p></div><p id="end" class="mi" hidden>この求人の掲載は終わりました。</p><p class="mi wide">{WEBNOTE}</p><div class="two wide"><div>'
     body+='<h2>働き方の実際</h2>'+tbl((l,e(j.get(k) or '採用ページに記載なし。応募の前に確かめてください')) for k,l in REAL)
     body+='<h2>募集の内容</h2>'+tbl([(l,e(j[k])) for k,l in MUST+COND if j.get(k)])
     ab=[(l,e(j[k])) for k,l in ABOUT if j.get(k)]
     if ab:body+='<h2>事業所の情報</h2>'+tbl(ab)
-    body+=f'<p class="n">採用ページを確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。載せていない条件や、変わっている条件があるかもしれません。応募の前に、必ず公式の採用ページと事業所で確かめてください。</p><p class="n">事業所の方へ：内容の訂正や掲載の取りやめは、<a href="/contact/">お問い合わせフォーム</a>からお知らせください。すぐに直すか、取り下げます。写真や職場の紹介を加えることも、無料でできます。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go}</div>'
+    body+=f'<p class="n">採用ページを確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。載せていない条件や、変わっている条件があるかもしれません。応募の前に、必ず公式の採用ページと事業所で確かめてください。</p><p class="n">事業所の方へ：内容の訂正や掲載の取りやめは、<a href="/contact/">お問い合わせフォーム</a>からお知らせください。すぐに直すか、取り下げます。写真や職場の紹介を加えることも、無料でできます。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go.replace("公式の採用ページ","公式ページ")}<a class="go ln2" href="/toi/#{j["id"]}">まとめて問い合わせる</a></div>'
     body+=f'<script>if(new Date(Date.now()+324e5).toISOString().slice(0,10)>"{j["until"]}"){{document.getElementById("end").hidden=false;for(const i of["ap","bar"])document.getElementById(i).hidden=true}}</script>'
     return(f'/jobs/{j["id"]}/',f'{j["title"]}｜{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人',f'{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人。{j["emp"]}、{ONC[j["oncall"]]}、{j["pay"]}。公式の採用ページの内容をまとめました。',body)
 def page(j,sample=False):
     if j.get('src'):return page_web(j,sample)
     t,m=j.get('apply_tel'),j.get('apply_mail')
     go=(f'<a class="go" href="tel:{t}">{t} に電話する</a>' if t else '')+(f'<a class="go" href="mailto:{e(m)}">{e(m)}</a>' if m else '')
-    ap=f'<aside class="ap" id="ap"><dl><div><dt>賃金</dt><dd class="pay">{e(j["pay"])}</dd></div><div><dt>働き方</dt><dd>{j["emp"]}・{ONC[j["oncall"]]}</dd></div><div><dt>勤務時間</dt><dd>{e(j["hours"])}</dd></div></dl>{go}<p class="n">応募・問い合わせは、事業所へ直接届きます。{e(j["contact"])}。「訪問看護の求人サイトを見た」と伝えてください。このサイトは、応募する人の情報を受け取りません。</p></aside>'
+    ap=f'<aside class="ap" id="ap"><dl><div><dt>賃金</dt><dd class="pay">{e(j["pay"])}</dd></div><div><dt>働き方</dt><dd>{j["emp"]}・{ONC[j["oncall"]]}</dd></div><div><dt>勤務時間</dt><dd>{e(j["hours"])}</dd></div></dl>{go}<a class="go ln2" href="/toi/#{j["id"]}">まとめて問い合わせる</a><p class="n">応募・問い合わせは、事業所へ直接届きます。{e(j["contact"])}。「訪問看護の求人サイトを見た」と伝えてください。このサイトは、応募する人の情報を受け取りません。</p></aside>'
     ph='<div class="ph bleed">'+''.join(f'<figure>{img(x)}<figcaption>{e(x["alt"])}</figcaption></figure>' for x in j['photos'])+'</div>'
     body=(MIHON if sample else '')+f'<div class="jh wide"><h1>{e(j["title"])}</h1><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p></div><p id="end" class="mi" hidden>この求人の掲載は終わりました。</p>{ph}<div class="two wide"><div>'
     body+='<h2>どんな事業所か</h2>'+''.join(f'<p>{e(x)}</p>' for x in j['intro'].split('\n') if x)
@@ -116,7 +116,7 @@ def page(j,sample=False):
     body+='<h2>募集の内容</h2>'+tbl([(l,e(j[k])) for k,l in MUST+COND])
     ab=[(l,e(j[k])) for k,l in ABOUT if j.get(k)]
     if ab:body+='<h2>事業所の情報</h2>'+tbl(ab)
-    body+=f'<p class="n">掲載日：{ymd(j["posted"])}。事業所に内容を確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。条件が変わっていることもあるので、応募のときに必ず確かめてください。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go.split("</a>")[0]}</a></div>'
+    body+=f'<p class="n">掲載日：{ymd(j["posted"])}。事業所に内容を確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。条件が変わっていることもあるので、応募のときに必ず確かめてください。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go.split("</a>")[0]}</a><a class="go ln2" href="/toi/#{j["id"]}">まとめて問い合わせる</a></div>'
     body+=f'<script>if(new Date(Date.now()+324e5).toISOString().slice(0,10)>"{j["until"]}"){{document.getElementById("end").hidden=false;for(const i of["ap","bar"])document.getElementById(i).hidden=true}}</script>'
     ld=None if sample else {'image':['https://kango.shiokonbu.com/photos/'+x['file'] for x in j['photos']],'@context':'https://schema.org','@type':'JobPosting','title':j['title'],'description':''.join(f'<p>{l}：{e(j[k])}</p>' for k,l in MUST+COND),'datePosted':j['posted'],'validThrough':j['until']+'T23:59:59+09:00','employmentType':EMP[j['emp']],'directApply':False,'hiringOrganization':{'@type':'Organization','name':j['employer']},'jobLocation':{'@type':'Place','address':{'@type':'PostalAddress','addressCountry':'JP','addressRegion':j['pref'],'addressLocality':j['city'],'streetAddress':j['workplace']}},'baseSalary':{'@type':'MonetaryAmount','currency':'JPY','value':{'@type':'QuantitativeValue','minValue':j['pay_min'],**({'maxValue':j['pay_max']} if j.get('pay_max') else {}),'unitText':{'時給':'HOUR','月給':'MONTH'}[j['pay_unit']]}}}
     return(f'/jobs/{j["id"]}/',f'{j["title"]}｜{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人',f'{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人。{j["emp"]}、{ONC[j["oncall"]]}、{j["pay"]}。',body,ld)

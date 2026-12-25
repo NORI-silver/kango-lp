@@ -7,7 +7,7 @@ DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/guide/oncall-nashi/','
 import jobs as J, style as S
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv
-og=lambda p,x:x[0]['image'][0].split('.com')[1] if x and x[0] else '/img/machi.jpg'
+og=lambda p,x:x[0]['image'][0].split('.com')[1] if x and x[0] else '/img/og.jpg'
 def site(out,host,lang,name,head,css,nav,foot,pages):
     shutil.rmtree(out,ignore_errors=True);e=html.escape;links=''.join(f'<a href="{a}">{b}</a>' for a,b in nav)
     for p,t,d,body,*x in pages:
@@ -40,7 +40,7 @@ qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}">
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<section class="hero bleed"><div class="tx"><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数と手当、1人で訪問するまでの同行期間、1日の訪問件数。働く前に知りたいことを、写真といっしょに載せる求人サイトです。会員登録はいりません。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a></div><figure><img src="/img/machi.jpg" width="1067" height="1600" alt="住宅の並ぶ坂道と青空" fetchpriority="high"></figure></section>'
+f'<section class="hero bleed"><img src="/img/yoru.svg" width="1600" height="900" alt="夜の町で、明かりのついた家へ自転車で向かう訪問看護師の絵" fetchpriority="high"><div class="tx"><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>働く前に知りたいことを、写真といっしょに。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a></div></section>'
 +(J.MIHON if SAMPLE else '')+J.listing(JOBS)
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW

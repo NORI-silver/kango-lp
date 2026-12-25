@@ -3,7 +3,7 @@ import json,html,os,shutil,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
-DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/guide/oncall-nashi/','/guide/60sai/')}
+DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/contact/','/guide/oncall-nashi/','/guide/60sai/')}
 import jobs as J, style as S
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv
@@ -37,15 +37,16 @@ SR=f'<h2 id="src">出典</h2><ul class="n"><li><a href="{NC}">日本看護協会
 FIND='<h2 id="find">求人はどこで探すか</h2>'+T([['探し方','向いている使い方'],['eナースセンター','看護協会が運営する、看護職向けの無料の職業紹介。復職の相談もできる'],['ハローワーク','地元の求人を広く見る。窓口で条件の確認を頼める'],['介護サービス情報公表システム','国のサイト。気になる事業所の職員数や体制を、応募前に調べる'],['民間の紹介会社','条件の交渉を任せたいとき。連絡の方法と回数を、最初に伝えておく']])
 QS=[['オンコールの負担','オンコールの当番は、1人あたり月に何回ですか？'],['オンコールの負担','夜間や休日の電話は、実際に月に何回ほどありますか？そのうち出動は何回ですか？'],['オンコールの負担','入職後に、オンコールへ入るようお願いされる可能性はありますか？'],['オンコールの負担','待機、電話、出動の手当は、それぞれいくらですか？'],['出動の翌日','夜中に出動した翌日の勤務は、どうなりますか？'],['教育','1人で訪問するまでに、同行訪問は何週間ありますか？'],['教育','判断に迷ったとき、訪問先から誰に相談できますか？'],['訪問の量','1日の訪問は何件ですか？移動と記録の時間は、勤務時間に入りますか？'],['移動','移動は車ですか、自転車ですか？事故のときの保険は、どうなっていますか？'],['人の定着','この1年で、入職した方と退職した方は何人ですか？'],['年齢と体力','60代のスタッフはいますか？定年と再雇用の決まりを教えてください。'],['働く日数','子どもの急病などで休むとき、訪問は誰が代わりますか？']]
 qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}"><span>{q}<br><small class="n">{k}</small></span></label>' for k,q in QS)
+TOI='https://docs.google.com/forms/d/e/1FAIpQLScgN_S8CE5Hx2gLP56fNMppmcnRoCnCNoDnkiwnCCF-v0uafw/viewform'
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<section class="hero bleed"><img src="/img/kangoshi.jpg" width="1344" height="756" alt="タブレットを手に、笑顔で働く看護師" fetchpriority="high"><div class="tx"><p class="eyebrow">訪問看護の求人・転職ガイド</p><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a><div class="paths"><a href="#jobs">掲載中の求人</a><a href="/guide/oncall-nashi/">オンコールを知る</a></div></div></section>'
+f'<section class="hero bleed"><img src="/img/kangoshi.webp" width="2720" height="1530" alt="タブレットを手に、笑顔で働く看護師" fetchpriority="high"><div class="tx"><p class="eyebrow">訪問看護の求人・転職ガイド</p><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a><div class="paths"><a href="#jobs">掲載中の求人</a><a href="/guide/oncall-nashi/">オンコールを知る</a></div></div></section>'
 +(J.MIHON if SAMPLE else '')+J.listing(JOBS)
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW
 +'<h2 class="wide">応募の前に読むガイド</h2><div class="gd wide"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a></div>'
-'<section class="own bleed"><div><h2>訪問看護の事業所の方へ</h2><p>求人を無料で掲載できます。掲載料も、採用が決まったときの費用もかかりません。応募は、事業所へ直接届きます。</p></div><div class="to"><a class="go" href="/keisai/">掲載の案内を見る</a><p>ご質問はメールでどうぞ<br><a href="mailto:kango.kyujin.navi@gmail.com">kango.kyujin.navi@gmail.com</a></p></div></section>'),
+'<section class="own bleed"><div><h2>訪問看護の事業所の方へ</h2><p>求人を無料で掲載できます。掲載料も、採用が決まったときの費用もかかりません。応募は、事業所へ直接届きます。</p></div><div class="to"><a class="go" href="/keisai/">掲載の案内を見る</a><p><a href="/contact/">質問・相談のフォームへ</a></p></div></section>'),
 ('/guide/oncall-nashi/','オンコールなしの訪問看護はある？働き方3つと求人票の読み方','オンコールなしで働ける訪問看護はあります。働き方の3つの形、求人票の「オンコールなし」の読み方、面接で聞くこと、給与への影響をまとめました。',
 '<h1>オンコールなしの訪問看護はある？働き方と、求人票の読み方</h1><div class="k"><p>結論</p><p>あります。多くは「日中だけのパート」か「当番を分けている事業所の常勤」です。求人票の「オンコールなし」が、いつまで、誰に当てはまるのかを面接で確かめてください。</p></div>'
 '<h2>オンコールとは</h2><p>夜間や休日に、利用者さんや家族からの電話を受け、必要なら訪問する当番です。日本看護協会の調査では、夜間をオンコールで対応している事業所が90.6%でした。夜間の対応をしていない事業所は6.5%です。</p>'
@@ -61,7 +62,9 @@ f'<section class="hero bleed"><img src="/img/kangoshi.jpg" width="1344" height="
 ('/check/','訪問看護の面接で聞く質問リスト｜選んでコピーできる','訪問看護の面接で聞きたい12の質問。オンコール、同行訪問、訪問件数、退職者数など、気になるものを選んでコピーできます。',
 '<h1>面接で聞く質問リスト</h1><p>気になるものを選んで、最後のボタンを押してください。5つほどに絞ると、面接で聞きやすくなります。選んだ内容は、どこにも送られません。</p>'+qbox+'''<p style="margin-top:24px"><button id="b">選んだ質問をコピーする</button></p><div id="o" hidden aria-live="polite"></div><h2>聞きにくいときの言い方</h2><p>「長く続けたいので、働き方を具体的に教えてください」と先に伝えると、条件だけを気にしている印象になりにくくなります。</p><script>document.getElementById('b').onclick=async e=>{const o=document.getElementById('o'),q=[...document.querySelectorAll('.c input:checked')].map(x=>'・'+x.value);o.hidden=false;if(!q.length){o.textContent='質問を1つ以上選んでください。';return}o.textContent=q.join('\\n');try{await navigator.clipboard.writeText(o.textContent);e.target.textContent='コピーしました'}catch{e.target.textContent='下の文を長押しでコピーしてください'}setTimeout(()=>e.target.textContent='選んだ質問をコピーする',2500)}</script>'''),
 J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],
+('/contact/','お問い合わせ｜訪問看護の求人と転職ガイド','求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面から送れます。',
+f'<h1>お問い合わせ</h1><p>求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面で書いて送れます。お名前とメールアドレスは、返信だけに使います。フォームはGoogleのしくみを使っています。</p><p>求人への応募は、ここではなく、各求人ページにある事業所の連絡先へお願いします。求人の掲載は、<a href="/keisai/">掲載の案内</a>から申し込めます。</p><div class="fm s wide"><iframe src="{TOI}?embedded=true" title="お問い合わせフォーム" loading="lazy"></iframe></div>'),
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
-'<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['連絡先','<a href="mailto:kango.kyujin.navi@gmail.com">kango.kyujin.navi@gmail.com</a>（掲載の相談、内容の誤り、掲載の終了など）']])+JA)]
-site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS,[('/#jobs','求人をさがす'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人ページの写真は、事業所から受け取ったものです。</p><p class="ct">お問い合わせ：<a href="mailto:kango.kyujin.navi@gmail.com">kango.kyujin.navi@gmail.com</a></p>',kango)
+'<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['連絡先','<a href="/contact/">お問い合わせフォーム</a>（掲載の相談、内容の誤り、掲載の終了など）']])+JA)]
+site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS,[('/#jobs','求人をさがす'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人ページの写真は、事業所から受け取ったものです。</p><p class="ct"><a href="/contact/">お問い合わせ</a></p>',kango)
 J.photos(JOBS,OUT)

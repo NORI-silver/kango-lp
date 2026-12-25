@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#122a43"/><stop offset="1" stop-color="#426d7a"/></linearGradient>
+ <linearGradient id="light" x2="0" y2="1"><stop stop-color="#fff2b4"/><stop offset="1" stop-color="#e7a957"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe8ae" stop-opacity=".46"/><stop offset="1" stop-color="#ffe8ae" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v690H0z"/>
+<g fill="#b4d3d1" opacity=".8"><circle cx="106" cy="98" r="2"/><circle cx="160" cy="173" r="2"/><circle cx="279" cy="89" r="2"/><circle cx="375" cy="48" r="2"/><circle cx="812" cy="92" r="2"/><circle cx="914" cy="150" r="2"/></g>
+<path fill="#fce9ba" d="M221 87a38 38 0 1 0 48 53 42 42 0 0 1-48-53z"/>
+<path fill="#35596b" d="M0 334Q124 236 236 296t240 8 215 7 269-81v279H0z"/><path fill="#244755" d="M0 381q148-99 274-42t304 51 382-67v232H0z"/>
+<path fill="#243d50" d="M0 438l103-91 109 89v115H0zM140 448l89-67 90 63v111H140z"/>
+<g fill="#d9a15c"><rect x="67" y="453" width="31" height="34" rx="2"/><rect x="119" y="453" width="32" height="34" rx="2"/><rect x="212" y="468" width="28" height="28" rx="2"/></g>
+<path fill="#19333d" d="M0 543h960v147H0z"/><path fill="#526467" d="M494 535h200l200 155H317z"/><path fill="#72827c" d="M511 535h161l106 155H386z"/>
+<path fill="#ded2b7" d="M443 309l236-144 224 161v224H443z"/><path fill="#aa9e87" d="M445 530h457v20H445z"/>
+<path fill="#243447" d="M416 317l260-177 251 170-15 24-235-152-243 157z"/>
+<path fill="#c1b298" d="M678 190l225 137v204H678z"/>
+<path fill="#43505a" d="M525 363h130v180H525z"/><path fill="url(#light)" d="M537 375h106v157H537z"/>
+<path fill="#957651" d="M585 375h7v157h-7zM537 440h106v7H537z"/>
+<path fill="#52646b" d="M730 365h127v95H730z"/><path fill="#f9d899" d="M739 375h109v76H739z"/><path fill="#a28761" d="M790 375h6v76h-6zM739 411h109v5H739z"/>
+<path fill="#fce6af" d="M480 398h19v25h-19z"/><ellipse cx="576" cy="473" rx="211" ry="144" fill="url(#glow)"/>
+<path d="M0 592q102-31 224-15t101 113H0zM960 573q-105-35-174 13t-11 104h185z" fill="#183139"/>
+<g fill="#315453"><ellipse cx="89" cy="578" rx="80" ry="36"/><ellipse cx="167" cy="586" rx="64" ry="30"/><ellipse cx="900" cy="580" rx="88" ry="40"/><ellipse cx="814" cy="598" rx="69" ry="27"/></g>
+<ellipse cx="415" cy="639" rx="93" ry="15" fill="#152b39" opacity=".4"/>
+<!-- 明かりのある玄関へ、鞄を手に歩く訪問看護師 -->
+<path fill="#243745" d="M390 523l30 1 6 52-24 53h-21l14-56-9-34z"/><path fill="#354e58" d="M421 525l27-8 13 43 11 43-14 11-28-53-14-23z"/>
+<path fill="#e8d4a7" d="M380 621q11 5 24 0l5 10-5 6h-30q-4-6 6-16zM454 608l17-10 12 11 17 4q6 3 0 10h-26l-11-5z"/>
+<path fill="#78a9a4" d="M396 450l22-8 24 11q14 28 9 72l-25 16-39-9q-8-49 9-82z"/>
+<path fill="#59908b" d="M441 458q12 4 18 27l17 24-10 9-22-23-12-21z"/>
+<path fill="#f1c59d" d="M465 506q11-1 13 7l-4 9-13-4z"/>
+<path fill="#2a404b" d="M461 528q1-21 15-19 15 2 14 21h-5q0-14-9-15t-10 13z"/><path fill="#263b4b" d="M450 529l43-4 10 41-56 4z"/><path fill="#c7aa72" d="M452 541l43-3 1 5-45 3z"/>
+<path fill="#f1c59d" d="M409 427h16l1 20-13 7-11-7z"/><path fill="#f1c59d" d="M403 403q18-12 33 5l3 17-8 12-17 0-10-14z"/>
+<path fill="#293540" d="M401 426q-11-14-6-26 7-15 23-15 19 0 22 17l-7 7-15-4-12 12 2 10z"/><path fill="#293540" d="M396 409q-14 1-16 15l4 18 15-5z"/>
+<path d="M403 454q-5 24-13 39l-10 21" fill="none" stroke="#9fc4b8" stroke-width="9" stroke-linecap="round"/><path d="M380 512l-3 9" stroke="#edbf9b" stroke-width="8" stroke-linecap="round"/>
+</svg>

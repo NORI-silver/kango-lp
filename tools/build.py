@@ -3,7 +3,7 @@ import json,html,os,shutil,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
-DATES={p:'2026-12-25' for p in('/','/about/','/keisai/')}
+DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/guide/oncall-nashi/','/guide/60sai/')}
 from theme import *
 import jobs as J
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
@@ -43,15 +43,15 @@ JA='<h2>アクセス解析について</h2><p>サイトをよくするために�
 EN='<h2>Analytics and cookies</h2><p>We use Google Analytics (Google LLC, USA) to see which pages help readers.</p><ul><li><b>Sent</b>: page address, previous page, how often a tool is used, browser and device type, IP address, and an ID stored in a cookie</li><li><b>Not sent</b>: your ticks and the dates you enter</li><li><b>EU, EEA, UK and Switzerland</b>: analytics cookies are turned off by default</li><li><b>Opt out</b>: use the <a href="https://tools.google.com/dlpage/gaoptout">Google opt-out add-on</a> or block cookies in your browser</li></ul>'
 # ---------- kango
 JNA='https://www.nurse.or.jp/home/assets/20250624_nl02.pdf';NC='https://www.nurse-center.net/nccs/scontents/NCCS/html/pdf/2024/202_2.pdf'
-SR=f'<h2>出典</h2><ul class="n"><li><a href="{NC}">日本看護協会「2024年度 ナースセンター登録データに基づく看護職の求職・求人・就職に関する分析」</a></li><li><a href="{JNA}">日本看護協会「2024年度 看護職員の賃金に関する実態調査」結果</a></li><li><a href="https://www.nurse.or.jp/nursing/assets/houmonkango-chousa2024.pdf">日本看護協会「訪問看護実態調査」（2023年3月）</a></li></ul><p class="n">確認日：2026年12月24日</p>'
-FIND='<h2>求人はどこで探すか</h2>'+T([['探し方','向いている使い方'],['<a href="https://www.nurse-center.net/">eナースセンター</a>','看護協会が運営する、看護職向けの無料の職業紹介。復職の相談もできる'],['<a href="https://www.hellowork.mhlw.go.jp/">ハローワーク</a>','地元の求人を広く見る。窓口で条件の確認を頼める'],['<a href="https://www.kaigokensaku.mhlw.go.jp/">介護サービス情報公表システム</a>','国のサイト。気になる事業所の職員数や体制を、応募前に調べる'],['民間の紹介会社','条件の交渉を任せたいとき。連絡の方法と回数を、最初に伝えておく']])
+SR=f'<h2 id="src">出典</h2><ul class="n"><li><a href="{NC}">日本看護協会「2024年度 ナースセンター登録データに基づく看護職の求職・求人・就職に関する分析」</a></li><li><a href="{JNA}">日本看護協会「2024年度 看護職員の賃金に関する実態調査」結果</a></li><li><a href="https://www.nurse.or.jp/nursing/assets/houmonkango-chousa2024.pdf">日本看護協会「訪問看護実態調査」（2023年3月）</a></li></ul><p class="n">確認日：2026年12月24日</p>'
+FIND='<h2 id="find">求人はどこで探すか</h2>'+T([['探し方','向いている使い方'],['eナースセンター','看護協会が運営する、看護職向けの無料の職業紹介。復職の相談もできる'],['ハローワーク','地元の求人を広く見る。窓口で条件の確認を頼める'],['介護サービス情報公表システム','国のサイト。気になる事業所の職員数や体制を、応募前に調べる'],['民間の紹介会社','条件の交渉を任せたいとき。連絡の方法と回数を、最初に伝えておく']])
 QS=[['オンコールの負担','オンコールの当番は、1人あたり月に何回ですか？'],['オンコールの負担','夜間や休日の電話は、実際に月に何回ほどありますか？そのうち出動は何回ですか？'],['オンコールの負担','入職後に、オンコールへ入るようお願いされる可能性はありますか？'],['オンコールの負担','待機、電話、出動の手当は、それぞれいくらですか？'],['出動の翌日','夜中に出動した翌日の勤務は、どうなりますか？'],['教育','1人で訪問するまでに、同行訪問は何週間ありますか？'],['教育','判断に迷ったとき、訪問先から誰に相談できますか？'],['訪問の量','1日の訪問は何件ですか？移動と記録の時間は、勤務時間に入りますか？'],['移動','移動は車ですか、自転車ですか？事故のときの保険は、どうなっていますか？'],['人の定着','この1年で、入職した方と退職した方は何人ですか？'],['年齢と体力','60代のスタッフはいますか？定年と再雇用の決まりを教えてください。'],['働く日数','子どもの急病などで休むとき、訪問は誰が代わりますか？']]
 qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}"><span>{q}<br><small class="n">{k}</small></span></label>' for k,q in QS)
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<div class="hero full"><div><h1>夜の当番まで分かる、訪問看護の求人</h1><p>オンコールの当番は、1か月の30夜のうち平均7.7回。けれど、事業所による差は大きいです。このサイトの求人には、回数、手当、同行の期間、訪問の件数まで載せます。会員登録はいりません。応募は事業所へ直接届きます。</p>{'<a class="go" href="#jobs">求人を見る</a>' if JOBS else '<a class="go" href="/check/">面接で聞く質問リストを作る</a>'}</div>{NIGHTS}</div><p class="n" style="margin-top:26px">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。<a href="{JNA}">日本看護協会の調査</a></p>'
-+(J.MIHON if SAMPLE else '')+J.listing(JOBS)+FIND.replace('求人はどこで探すか','公的な窓口などで探す')+'<h2>応募の前に読むガイド</h2><div class="cards"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a><a href="/keisai/"><b>事業所の方へ</b>求人を無料で掲載できます</a></div>'),
+f'<div class="hero full"><div><h1>夜の当番まで分かる、訪問看護の求人</h1><p>オンコールの当番は、1か月の30夜のうち平均7.7回。けれど、事業所による差は大きいです。このサイトの求人には、回数、手当、同行の期間、訪問の件数まで載せます。会員登録はいりません。応募は事業所へ直接届きます。</p>{'<a class="go" href="#jobs">求人を見る</a>' if JOBS else '<a class="go" href="/check/">面接で聞く質問リストを作る</a>'}</div>{NIGHTS}</div><p class="n" style="margin-top:26px">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p>'
++(J.MIHON if SAMPLE else '')+J.listing(JOBS)+'<h2>応募の前に読むガイド</h2><div class="cards"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a><a href="/keisai/"><b>事業所の方へ</b>求人を無料で掲載できます</a></div>'),
 ('/guide/oncall-nashi/','オンコールなしの訪問看護はある？働き方3つと求人票の読み方','オンコールなしで働ける訪問看護はあります。働き方の3つの形、求人票の「オンコールなし」の読み方、面接で聞くこと、給与への影響をまとめました。',
 '<h1>オンコールなしの訪問看護はある？働き方と、求人票の読み方</h1><div class="k"><p>結論</p><p>あります。多くは「日中だけのパート」か「当番を分けている事業所の常勤」です。求人票の「オンコールなし」が、いつまで、誰に当てはまるのかを面接で確かめてください。</p></div>'
 '<h2>オンコールとは</h2><p>夜間や休日に、利用者さんや家族からの電話を受け、必要なら訪問する当番です。日本看護協会の調査では、夜間をオンコールで対応している事業所が90.6%でした。夜間の対応をしていない事業所は6.5%です。</p>'
@@ -70,3 +70,4 @@ J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
 '<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['誤りの連絡','<a href="https://github.com/NORI-silver/kango-lp/issues">GitHubの連絡ページ</a>から。公開の場なので、個人情報は書かないでください']])+JA)]
 site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',KANGO_HEAD,KANGO_CSS+J.CSS,[('/#jobs','求人'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','事業所の方へ')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。</p><p><a href="/about/">このサイトについて・アクセス解析</a></p>',kango)
+J.photos(JOBS,OUT)

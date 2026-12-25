@@ -4,9 +4,11 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
 DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/contact/','/guide/oncall-nashi/','/guide/60sai/')}
-import jobs as J, style as S
+import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv
+# --toi：まとめて問い合わせる見本を入れる（確認用。公開用のフォルダへコピーしない）
+TOI_ON='--toi' in sys.argv
 og=lambda p,x:x[0]['image'][0].split('.com')[1] if x and x[0] else '/img/og.jpg'
 def site(out,host,lang,name,head,css,nav,foot,pages):
     shutil.rmtree(out,ignore_errors=True);e=html.escape;links=''.join(f'<a href="{a}">{b}</a>' for a,b in nav)
@@ -20,7 +22,7 @@ def site(out,host,lang,name,head,css,nav,foot,pages):
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <title>{e(t)}</title><meta name="description" content="{e(d)}"><link rel="canonical" href="{u}">
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:url" content="{u}"><meta property="og:image" content="https://{host}{og(p,x)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="{e(name)}"><meta property="og:type" content="{'website' if p=='/' else 'article'}">
-{'<meta name="robots" content="noindex">' if SAMPLE else ''}<meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
+{'<meta name="robots" content="noindex">' if SAMPLE or TOI_ON else ''}<meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
 <script src="/assets/ga.js" defer></script>
 {head}<style>{css}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>
 <body><header><div class="in"><a class="b" href="/">{name}</a><nav class="pc" aria-label="メニュー">{links}</nav><details><summary>メニュー</summary><nav>{links}</nav></details></div></header><main>{body}</main><footer><div class="in"><div><a class="b" href="/">{name}</a>{foot}</div><nav aria-label="サイト内">{links}<a href="/about/">このサイトについて</a></nav></div></footer><script>document.querySelector('header details nav').onclick=e=>{{if(e.target.closest('a'))e.currentTarget.parentNode.open=false}}</script></body></html>''')
@@ -62,10 +64,14 @@ kango=[
 +'<h2>応募の前に決めておくと、迷わない3つ</h2>'+L(['週に何日、何時間までなら、翌日に疲れが残らないか','できない動作（重い介助、夜の運転など）は何か','収入の目標。年金を受け取っている人は、働き方で受取額が変わることがあるため、年金事務所で確かめる'],'ol')+'<a class="go" href="/check/">面接で聞く質問を選ぶ</a>'+FIND+SR),
 ('/check/','訪問看護の面接で聞く質問リスト｜選んでコピーできる','訪問看護の面接で聞きたい12の質問。オンコール、同行訪問、訪問件数、退職者数など、気になるものを選んでコピーできます。',
 '<h1>面接で聞く質問リスト</h1><p>気になるものを選んで、最後のボタンを押してください。5つほどに絞ると、面接で聞きやすくなります。選んだ内容は、どこにも送られません。</p>'+qbox+'''<p style="margin-top:24px"><button id="b">選んだ質問をコピーする</button></p><div id="o" hidden aria-live="polite"></div><h2>聞きにくいときの言い方</h2><p>「長く続けたいので、働き方を具体的に教えてください」と先に伝えると、条件だけを気にしている印象になりにくくなります。</p><script>document.getElementById('b').onclick=async e=>{const o=document.getElementById('o'),q=[...document.querySelectorAll('.c input:checked')].map(x=>'・'+x.value);o.hidden=false;if(!q.length){o.textContent='質問を1つ以上選んでください。';return}o.textContent=q.join('\\n');try{await navigator.clipboard.writeText(o.textContent);e.target.textContent='コピーしました'}catch{e.target.textContent='下の文を長押しでコピーしてください'}setTimeout(()=>e.target.textContent='選んだ質問をコピーする',2500)}</script>'''),
-J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],
+J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],*([Q.page(JOBS),Q.page(JOBS,True)] if TOI_ON else []),
 ('/contact/','お問い合わせ｜訪問看護の求人と転職ガイド','求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面から送れます。',
 f'<h1>お問い合わせ</h1><p>求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面で書いて送れます。お名前とメールアドレスは、返信だけに使います。フォームはGoogleのしくみを使っています。</p><p>求人への応募は、ここではなく、各求人ページにある事業所の連絡先へお願いします。求人の掲載は、<a href="/keisai/">掲載の案内</a>から申し込めます。</p><div class="fm s wide"><iframe src="{TOI}?embedded=true" title="お問い合わせフォーム" loading="lazy"></iframe></div>'),
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
 '<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載'+('、事業所の公式の採用ページに出ている求人の紹介' if WEB else '')+'と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],*([['公式ページからまとめた求人','事業所の公式の採用ページにある事実だけを、月に1回以上確かめて載せます。依頼を受けた掲載ではないことを、求人ごとに書いています。並び順は、載せた日の新しい順です。事業所から訂正や取りやめの連絡があれば、すぐに対応します']] if WEB else []),['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['連絡先','<a href="/contact/">お問い合わせフォーム</a>（掲載の相談、内容の誤り、掲載の終了など）']])+JA)]
 site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS,[('/#jobs','求人をさがす'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人ページの写真は、事業所から受け取ったものです。</p><p class="ct"><a href="/contact/">お問い合わせ</a></p>',kango)
 J.photos(JOBS,OUT)
+if TOI_ON:
+    for j in JOBS:
+        p=f'{OUT}/jobs/{j["id"]}/index.html';t=open(p).read();b=f'<a class="go" href="/toi/#{j["id"]}">まとめて問い合わせる</a>'
+        t=t.replace('</dl><a class="go"','</dl>'+b+'<a class="go"',1);t=re.sub(r'(<div class="bar" id="bar">).*?</a>',lambda m:m[1]+b,t,count=1).replace('応募は、事業所へ直接お願いします。このサイトは、応募する人の情報を受け取りません。','まとめての問い合わせでは、選んだ事業所だけに内容が届きます。');open(p,'w').write(t)

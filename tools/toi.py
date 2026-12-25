@@ -1,0 +1,29 @@
+"""まとめて問い合わせるページ（/toi/ と /toi/copy/）。入力 → 近い条件の求人 → 確認 → 完了。動きは toi.js
+いまは見本だけに入れる（build.py の --toi）。送信の処理はどこにもない。本番で受け取り始める前に要ることは README"""
+import jobs as J
+e=J.e
+# 役所のおおよその位置。近い地域を先に並べるためだけに使う。書いていない市区町村は、近さを使わない
+PLACE={'練馬区':(35.736,139.652),'杉並区':(35.700,139.636),'墨田区':(35.711,139.802),'中野区':(35.707,139.664),'渋谷区':(35.664,139.698),'八王子市':(35.666,139.316),'世田谷区':(35.647,139.653),'豊島区':(35.726,139.717),'府中市':(35.669,139.478),'中央区':(35.671,139.772),'台東区':(35.713,139.780)}
+CSS=open(J.HERE+'/toi.css',encoding='utf-8').read();JS=open(J.HERE+'/toi.js',encoding='utf-8').read()
+def row(j):
+    d={'i':j['id'],'s':j['station'],'c':j['city'],'e':j['emp'],'o':j['oncall'],'t':'|'.join(J.tags(j)),'l':','.join(map(str,PLACE.get(j['city'],()))),'u':j['until'],'h':j.get('src') or f'/jobs/{j["id"]}/','n':j.get('apply_tel') or ''}
+    more=[(l,e(j[k])) for k,l in[('oncall_count','オンコールの回数'),('hours','勤務時間'),('holidays','休日'),('move','移動の方法'),('accompany','同行'),('visits','1日の訪問件数')] if j.get(k)]
+    return f'<article class="cd" {" ".join(f'data-{k}="{e(v)}"' for k,v in d.items())}><label><input type="checkbox"><span class="bx" aria-hidden="true"></span><span class="tt"><b>{e(j["station"])}</b><span>{e(j["title"])}</span></span></label><div class="in2"><p class="wy"></p><p>{j["pref"]}{e(j["city"])}・{j["emp"]}・{J.ONC[j["oncall"]]}</p><p class="pay">{e(j["pay"])}</p><details><summary>くわしい条件</summary>{J.tbl(more)}</details></div></article>'
+def page(js,copy=False):
+    f=lambda k,l,x,n='':f'<div class="f"><label for="q-{k}">{l}{n}</label>{x}<p class="er" id="er-{k}" hidden></p></div>'
+    ch=lambda k,l,xs,t='radio':f'<fieldset class="f"><legend>{l}</legend><div class="pk">'+''.join(f'<label><input type="{t}" name="{k}" value="{x}"><span>{x}</span></label>' for x in xs)+f'</div><p class="er" id="er-{k}" hidden></p></fieldset>'
+    must='<i>必須</i>'
+    form=('' if copy else f('name','お名前','<input id="q-name" name="name" autocomplete="name" aria-describedby="er-name">',must)+f('mail','メールアドレス','<input id="q-mail" name="mail" type="email" autocomplete="email" inputmode="email" aria-describedby="er-mail">',must)+f('tel','電話番号','<input id="q-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel">','<i class="o">任意</i>'))
+    form+=ch('lic','資格'+must,['看護師','准看護師'])+ch('exp','訪問看護の経験'+must,['ある','ない'])+ch('ask','聞きたいこと'+must,['見学したい','応募したい','オンコールの実際','勤務時間と休み','給与と手当','同行の期間'],'checkbox')
+    form+=f('msg','そのほかに伝えたいこと','<textarea id="q-msg" name="msg" rows="4" maxlength="600"></textarea>','<i class="o">任意</i>')
+    head='<h1>まとめて問い合わせる</h1>'
+    act='<label class="ag"><input type="checkbox" id="ok"><span class="bx" aria-hidden="true"></span><span>選んだ<b class="num"></b>に、上の内容を送ることに同意します</span></label><p class="er" id="er-ok" hidden></p><button type="button" id="send"></button><p class="n">ここに出ていない事業所には送りません。</p>'
+    if copy:act='<button type="button" id="cp">問い合わせの文をコピーする</button><p id="cped" class="n" aria-live="polite"></p>'
+    s4='' if copy else '<section data-q="4" hidden><h2 tabindex="-1">見本はここまでです</h2><p>本番では、ここで選んだ<b class="num"></b>へ同じ内容が届きます。いまは、どこにも送っていません。</p><ul class="to"></ul><a class="go" href="/#jobs">求人の一覧に戻る</a><p><a class="ot" href="/toi/copy/">このサイトで情報を受け取らない形も見る</a></p></section>'
+    s3='それぞれの公式ページに、コピーした文を貼って送ってください。電話で聞くときのメモにも使えます。' if copy else '次の事業所へ、同じ内容を送ります。'
+    st=['入力','近い求人','コピー' if copy else '確認']
+    body=f'<p class="mi top">公開前の見本です。入力しても、どこにも送りません。</p><style>{CSS}</style><div id="toi" class="{"cp" if copy else ""}">{head}<ol class="st">'+''.join(f'<li>{x}</li>' for x in st)+f'''</ol>
+<section data-q="1"><div class="fr" hidden><p>問い合わせ先</p><b></b><span></span></div><p class="n">{"入力した内容は、このサイトにも事業所にも送りません。この画面を閉じると消えます。" if copy else "入力した内容は、あなたが選んだ事業所だけに届きます。"}</p><form novalidate>{form}<button>次へ</button></form></section>
+<section data-q="2" hidden><h2 tabindex="-1">近い条件の求人にも、いっしょに聞きますか</h2><p>気になるところだけ選んでください。選ばなくても進めます。</p><div class="ls">{"".join(map(row,js))}</div><button type="button" class="al">ほかの求人もすべて見る</button><p class="n">並び順は、はじめに選んだ求人との、地域・働き方・オンコール・特徴の近さで決めています。</p><div class="ne"><button type="button" id="nx"></button><button type="button" class="bk">入力に戻る</button></div></section>
+<section data-q="3" hidden><h2 tabindex="-1">{"文をコピーして、公式ページから送る" if copy else "送る前の確認"}</h2><p>{s3}</p><ul class="to"></ul><h3>{"問い合わせの文" if copy else "送る内容"}</h3><pre id="tx"></pre>{act}<button type="button" class="bk">選びなおす</button></section>{s4}</div><script>{JS}</script>'''
+    return('/toi/copy/' if copy else '/toi/','まとめて問い合わせる','近い条件の求人を選んで、まとめて問い合わせる。',body)

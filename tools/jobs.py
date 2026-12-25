@@ -13,6 +13,8 @@ COND=[('hours','勤務時間'),('holidays','休日'),('term','契約期間'),('t
 REAL=[('oncall_count','オンコールの回数'),('oncall_pay','オンコールの手当'),('next_day','出動した翌日の勤務'),('accompany','1人で訪問するまでの同行'),('visits','1日の訪問件数'),('move','移動の方法'),('age60','60代の職員')]
 # 事業所の詳しい情報（答えのあるものだけ出す）
 ABOUT=[('opened','開設'),('staff','職員の人数'),('patients','利用者の傾向'),('area','訪問する地域'),('open_hours','営業時間'),('access','最寄り駅・通勤'),('record','記録の方法'),('welfare','手当・福利厚生'),('study','研修・学び')]
+# しぼり込みに使う特徴（jobs.json の tags に書く。事業所の答えで確かめたものだけ）。(値, 一覧の見出し)
+TAGS=[('短い時間で働ける','1日4時間から働ける'),('ブランクのある人も応募できる','ブランクのある人も応募できる'),('車で訪問','車で訪問する職場'),('自転車で訪問','自転車で訪問する職場'),('精神科の訪問が多い','精神科の訪問が多い'),('小児の訪問がある','小児の訪問がある')]
 def jpg(path):
     """写真の幅と高さ。撮影場所などの情報（Exif）が残っていたら止める。整えるには tools/photo.py を使う"""
     b=open(path,'rb').read();i=2
@@ -34,6 +36,7 @@ def load(path=None,today=None):
         if lack:raise SystemExit(f'求人 {n}：足りない項目 {lack}')
         if not re.fullmatch('[a-z0-9-]+',n) or n in seen:raise SystemExit(f'求人 {n}：idが不正か重複')
         if j['pref'] not in PREF or j['emp'] not in EMP or j['oncall'] not in ONC or j['pay_unit'] not in('時給','月給'):raise SystemExit(f'求人 {n}：pref・emp・oncall・pay_unit の値が不正')
+        if set(j.get('tags',[]))-{k for k,_ in TAGS}:raise SystemExit(f'求人 {n}：tags にない値がある')
         t,m=j.get('apply_tel',''),j.get('apply_mail','')
         if not(t or m) or(t and not re.fullmatch(r'0[\d-]{8,12}',t)) or(m and not re.fullmatch(r'[\w.+-]+@[\w-]+(\.[\w-]+)+',m)):raise SystemExit(f'求人 {n}：応募先は apply_tel（電話番号）か apply_mail（メールアドレス）')
         for x in j['photos']:
@@ -47,15 +50,33 @@ def tbl(rows):return '<div class="t jd"><table>'+''.join(f'<tr><th>{a}</th><td>{
 def ymd(s):d=datetime.date.fromisoformat(s);return f'{d.year}年{d.month}月{d.day}日'
 MIHON='<p class="mi wide">これは見本です。実在する求人ではありません。</p>'
 def img(x,lazy=False):return f'<img src="/photos/{x["file"]}" width="{x["wh"][0]}" height="{x["wh"][1]}" alt="{e(x["alt"])}"{" loading=lazy" if lazy else ""}>'
+HT='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C7 21 3 16.500 3 11a7 7 0 0 1 13-3.600A7 7 0 0 1 29 11c0 5.500-4 10-13 17z"/></svg>'
+def tags(j):return(['60'] if j.get('has60') else [])+j.get('tags',[])
 def card(j):
-    f=[j['emp'],ONC[j['oncall']]]+(['60代の職員がいる'] if j.get('has60') else [])
-    return f'<a class="job" href="/jobs/{j["id"]}/" data-p="{j["pref"]}" data-e="{j["emp"]}" data-o="{j["oncall"]}" data-s="{1 if j.get("has60") else 0}" data-u="{j["until"]}"><span class="im">{img(j["photos"][0],True)}</span><h3>{e(j["title"])}</h3><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p><p class="pay">{e(j["pay"])}</p><p class="f">{"・".join(f)}</p></a>'
+    d={'i':j['id'],'p':j['pref'],'c':j['city'],'e':j['emp'],'o':j['oncall'],'t':'|'.join(tags(j)),'d':j['posted'],'u':j['until']}
+    return f'<article class="job" {" ".join(f'data-{k}="{e(v)}"' for k,v in d.items())}><div class="im">{img(j["photos"][0],True)}<span class="new" hidden>新着</span><button type="button" class="ht" aria-pressed="false" aria-label="お気に入り：{e(j["title"])}">{HT}</button></div><h4><a href="/jobs/{j["id"]}/">{e(j["title"])}</a></h4><p>{j["pref"]}{e(j["city"])}・{j["emp"]}</p><p>{ONC[j["oncall"]]}</p><p class="pay">{e(j["pay"])}</p></article>'
 def listing(js):
-    """求人があれば検索つきの一覧、なければ、ないことをそのまま書く"""
+    """求人があれば検索つきの一覧、なければ、ないことをそのまま書く。動きは tools/find.js"""
     if not js:return '<h2 id="jobs" class="wide">掲載中の求人</h2><div class="none wide"><p>いま掲載している求人はありません。事業所からの掲載を受け付け、届いたものから載せます。</p><a class="sub" href="/guide/oncall-nashi/#find">お急ぎの方へ、ほかの探し方</a></div>'
-    ps=[p for p in PREF if any(j['pref']==p for j in js)]
-    op=lambda xs:'<option value="">すべて</option>'+''.join(f'<option value="{a}">{b}</option>' for a,b in xs)
-    return f'''<h2 id="jobs" class="wide">求人をさがす</h2><div class="jf wide"><label>都道府県<select id="fp">{op((p,p) for p in ps)}</select></label><label>働き方<select id="fe">{op((k,k) for k in EMP)}</select></label><label>オンコール<select id="fo">{op((k,v[5:] if k!="選べる" else "選べる") for k,v in ONC.items())}</select></label><label class="c6"><input type="checkbox" id="fs">60代の職員がいる職場だけ</label></div><p id="cnt" class="wide" aria-live="polite"></p><div class="jobs wide">{"".join(map(card,js))}</div>'''+'''<script>(()=>{const $=i=>document.getElementById(i),t=new Date(Date.now()+324e5).toISOString().slice(0,10),a=[...document.querySelectorAll('.job')],r=()=>{let n=0;for(const x of a){const d=x.dataset,k=d.u>=t&&(!$('fp').value||d.p===$('fp').value)&&(!$('fe').value||d.e===$('fe').value)&&(!$('fo').value||d.o===$('fo').value)&&(!$('fs').checked||d.s==='1');x.hidden=!k;n+=k}$('cnt').textContent=n?n+'件の求人があります。':'条件に合う求人はありません。条件をゆるめてみてください。'};for(const i of['fp','fe','fo','fs'])$(i).addEventListener('change',r);r()})()</script>'''
+    n=lambda f:sum(map(f,js))
+    pl=[]
+    for p in PREF:
+        cs=sorted({j['city'] for j in js if j['pref']==p})
+        if cs:pl.append((p,p,p,n(lambda j:j['pref']==p),''))
+        if len(cs)>1:pl+=[(f'{p}|{c}',c,p+c,n(lambda j:(j['pref'],j['city'])==(p,c)),' class="ct2"') for c in cs]
+    hint={'なし':'夜と休日の当番がない','選べる':'当番に入るかどうかを選べる','あり':'当番がある。回数と手当も載せています'}
+    def field(k,lb,xs):
+        ops=''.join(f'<label{c}><input type="radio" name="{k}" value="{e(v)}" data-n="{e(nm)}"><span>{e(t)}</span><small>{h}</small></label>' for v,t,nm,h,c in xs)
+        return f'<div class="fi" data-k="{k}"><button type="button" class="op" aria-expanded="false" aria-controls="pop-{k}"><b>{lb}</b><span></span></button><div class="pop" id="pop-{k}" role="radiogroup" aria-label="{lb}" hidden>{ops}</div></div>'
+    F=field('p','地域',[('','すべての地域','すべての地域',f'{len(js)}件','')]+[(v,t,m,f'{c}件',k) for v,t,m,c,k in pl])
+    F+=field('e','働き方',[('','常勤もパートも','常勤もパートも','','')]+[(k,k,k,f'{n(lambda j:j["emp"]==k)}件','') for k in EMP])
+    F+=field('o','オンコール',[('','こだわらない','こだわらない','','')]+[(k,v.replace('オンコール','').replace('は','') if k=='選べる' else k,v,hint[k],'') for k,v in ONC.items()])
+    use={t for j in js for t in tags(j)}
+    ch=''.join(f'<button type="button" value="{k}" data-r="{r}" aria-pressed="false">{t}</button>' for k,t,r in[('60','60代の職員がいる','60代の職員がいる職場')]+[(a,a,b) for a,b in TAGS] if k in use)
+    SE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>'
+    return f'''<section id="jobs" class="find bleed"><h2 class="vh">求人をさがす</h2><form class="sb" role="search"><button type="button" class="mo">{SE}<b>求人をさがす</b><span></span></button><div class="ba"><div class="sh"><b>求人をさがす</b><button type="button" class="x" aria-label="閉じる">×</button></div>{F}<div class="ft"><button type="button" class="clr">条件を消す</button><button class="se" aria-label="検索">{SE}<i></i></button></div></div></form>
+<div class="ch" role="group" aria-label="特徴でしぼり込む"><button type="button" value="fav" aria-pressed="false" hidden>♥ お気に入り</button>{ch}</div>
+<div class="res" hidden><p id="cnt" aria-live="polite"></p><button type="button" class="clr">条件をすべて消す</button><p class="fn n" hidden>お気に入りは、この端末の中だけに保存しています。</p></div><div class="rows"></div><div class="jobs">{"".join(map(card,js))}</div></section>'''+'<script>'+open(HERE+'/find.js',encoding='utf-8').read()+'</script>'
 def page(j,sample=False):
     t,m=j.get('apply_tel'),j.get('apply_mail')
     go=(f'<a class="go" href="tel:{t}">{t} に電話する</a>' if t else '')+(f'<a class="go" href="mailto:{e(m)}">{e(m)}</a>' if m else '')

@@ -41,8 +41,8 @@ TOI='https://docs.google.com/forms/d/e/1FAIpQLScgN_S8CE5Hx2gLP56fNMppmcnRoCnCNoD
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<section class="hero bleed"><img src="/img/kangoshi.webp" width="2720" height="1530" alt="タブレットを手に、笑顔で働く看護師" fetchpriority="high"><div class="tx"><p class="eyebrow">訪問看護の求人・転職ガイド</p><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a><div class="paths"><a href="#jobs">掲載中の求人</a><a href="/guide/oncall-nashi/">オンコールを知る</a></div></div></section>'
-+(J.MIHON if SAMPLE else '')+J.listing(JOBS)
+(J.MIHON.replace('mi wide','mi top') if SAMPLE else '')+f'<section class="hero bleed{" has" if JOBS else ""}"><img src="/img/kangoshi.webp" width="2720" height="1530" alt="タブレットを手に、笑顔で働く看護師" fetchpriority="high"><div class="tx"><p class="eyebrow">訪問看護の求人・転職ガイド</p><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a><div class="paths"><a href="#jobs">掲載中の求人</a><a href="/guide/oncall-nashi/">オンコールを知る</a></div></div></section>'
++J.listing(JOBS)
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW
 +'<h2 class="wide">応募の前に読むガイド</h2><div class="gd wide"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a></div>'

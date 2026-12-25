@@ -43,51 +43,44 @@ def load(path=None,today=None):
         seen.add(n)
         if j['until']>=today:out.append(j)
     return sorted(out,key=lambda j:j['posted'],reverse=True)
-CSS='''.jf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:6px 0 16px}main>.jobs,main>.jf{max-width:none}@media(max-width:700px){.jf{grid-template-columns:minmax(0,1fr)}}
-.jf label{font-size:15px;font-weight:700}.jf select{display:block;width:100%;font:inherit;font-weight:400;font-size:17px;min-height:52px;padding:0 14px;margin-top:4px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}.jf .c6{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400;font-size:17px;cursor:pointer}.jf input{width:24px;height:24px;margin:0;accent-color:var(--ac)}
-.job{border-top:2px solid var(--ink);padding:20px 0 26px;color:inherit;text-decoration:none}.job[hidden]{display:none}.job h3{font-size:22px;margin:0 0 2px}.job:hover h3{color:var(--ac)}.job p{margin:0 0 8px}.job .pay{font-weight:700;font-size:19px}.job .f{font-size:16px;color:var(--sub);margin:0}.mi{background:#ffd95a;color:var(--ink);padding:12px 16px;font-weight:700}
-main>.ph{max-width:none}.ph{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:26px 0 30px}.ph figure{margin:0;grid-column:span 2}.ph figure:first-child{grid-column:1/-1}.ph img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px}.ph figure:first-child img{aspect-ratio:16/8}.ph figcaption{font-size:15px;line-height:1.6;color:var(--sub);margin-top:6px}@media(max-width:700px){.ph figure{grid-column:span 3}.ph figure:first-child img{aspect-ratio:3/2}}
-.job{display:grid;grid-template-columns:240px minmax(0,1fr);gap:4px 26px;align-items:start}.job img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block}@media(max-width:700px){.job{grid-template-columns:minmax(0,1fr);gap:14px}}
-.day{list-style:none;padding:0}.day li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:12px 0;margin:0;border-top:1px solid var(--ln)}.ap{border:2px solid var(--ink);border-radius:16px;padding:20px 22px 6px;margin:26px 0}.ap p{margin-bottom:12px}.ap .go{margin:0 10px 12px 0;overflow-wrap:anywhere}main>.fm{max-width:none}.fm iframe{display:block;width:100%;height:1100px;border:2px solid var(--ln);border-radius:16px}
-.t td{overflow-wrap:anywhere}.jd th{width:36%}.jd tr:first-child th{font-size:16px;color:var(--ink);font-weight:700;padding-block:14px}'''
 def tbl(rows):return '<div class="t jd"><table>'+''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a,b in rows)+'</table></div>'
 def ymd(s):d=datetime.date.fromisoformat(s);return f'{d.year}年{d.month}月{d.day}日'
-MIHON='<p class="mi">これは見本です。実在する求人ではありません。</p>'
+MIHON='<p class="mi wide">これは見本です。実在する求人ではありません。</p>'
 def img(x,lazy=False):return f'<img src="/photos/{x["file"]}" width="{x["wh"][0]}" height="{x["wh"][1]}" alt="{e(x["alt"])}"{" loading=lazy" if lazy else ""}>'
 def card(j):
     f=[j['emp'],ONC[j['oncall']]]+(['60代の職員がいる'] if j.get('has60') else [])
-    return f'<a class="job" href="/jobs/{j["id"]}/" data-p="{j["pref"]}" data-e="{j["emp"]}" data-o="{j["oncall"]}" data-s="{1 if j.get("has60") else 0}" data-u="{j["until"]}">{img(j["photos"][0],True)}<div><h3>{e(j["title"])}</h3><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p><p class="pay">{e(j["pay"])}</p><p class="f">{"・".join(f)}</p></div></a>'
+    return f'<a class="job" href="/jobs/{j["id"]}/" data-p="{j["pref"]}" data-e="{j["emp"]}" data-o="{j["oncall"]}" data-s="{1 if j.get("has60") else 0}" data-u="{j["until"]}"><span class="im">{img(j["photos"][0],True)}</span><h3>{e(j["title"])}</h3><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p><p class="pay">{e(j["pay"])}</p><p class="f">{"・".join(f)}</p></a>'
 def listing(js):
     """求人があれば検索つきの一覧、なければ、ないことをそのまま書く"""
-    if not js:return '<h2 id="jobs">掲載中の求人</h2><p>いま掲載している求人はありません。事業所からの掲載を受け付け、届いたものから載せます。お急ぎの方のために、<a href="/guide/oncall-nashi/#find">ほかの探し方</a>もまとめています。</p>'
+    if not js:return '<h2 id="jobs" class="wide">掲載中の求人</h2><div class="none wide"><p>いま掲載している求人はありません。事業所からの掲載を受け付け、届いたものから載せます。</p><a class="sub" href="/guide/oncall-nashi/#find">お急ぎの方へ、ほかの探し方</a></div>'
     ps=[p for p in PREF if any(j['pref']==p for j in js)]
     op=lambda xs:'<option value="">すべて</option>'+''.join(f'<option value="{a}">{b}</option>' for a,b in xs)
-    return f'''<h2 id="jobs">求人をさがす</h2><div class="jf"><label>都道府県<select id="fp">{op((p,p) for p in ps)}</select></label><label>働き方<select id="fe">{op((k,k) for k in EMP)}</select></label><label>オンコール<select id="fo">{op((k,v[5:] if k!="選べる" else "選べる") for k,v in ONC.items())}</select></label><label class="c6"><input type="checkbox" id="fs">60代の職員がいる職場だけ</label></div><p id="cnt" aria-live="polite"></p><div class="jobs">{"".join(map(card,js))}</div>'''+'''<script>(()=>{const $=i=>document.getElementById(i),t=new Date(Date.now()+324e5).toISOString().slice(0,10),a=[...document.querySelectorAll('.job')],r=()=>{let n=0;for(const x of a){const d=x.dataset,k=d.u>=t&&(!$('fp').value||d.p===$('fp').value)&&(!$('fe').value||d.e===$('fe').value)&&(!$('fo').value||d.o===$('fo').value)&&(!$('fs').checked||d.s==='1');x.hidden=!k;n+=k}$('cnt').textContent=n?n+'件の求人があります。':'条件に合う求人はありません。条件をゆるめてみてください。'};for(const i of['fp','fe','fo','fs'])$(i).addEventListener('change',r);r()})()</script>'''
+    return f'''<h2 id="jobs" class="wide">求人をさがす</h2><div class="jf wide"><label>都道府県<select id="fp">{op((p,p) for p in ps)}</select></label><label>働き方<select id="fe">{op((k,k) for k in EMP)}</select></label><label>オンコール<select id="fo">{op((k,v[5:] if k!="選べる" else "選べる") for k,v in ONC.items())}</select></label><label class="c6"><input type="checkbox" id="fs">60代の職員がいる職場だけ</label></div><p id="cnt" class="wide" aria-live="polite"></p><div class="jobs wide">{"".join(map(card,js))}</div>'''+'''<script>(()=>{const $=i=>document.getElementById(i),t=new Date(Date.now()+324e5).toISOString().slice(0,10),a=[...document.querySelectorAll('.job')],r=()=>{let n=0;for(const x of a){const d=x.dataset,k=d.u>=t&&(!$('fp').value||d.p===$('fp').value)&&(!$('fe').value||d.e===$('fe').value)&&(!$('fo').value||d.o===$('fo').value)&&(!$('fs').checked||d.s==='1');x.hidden=!k;n+=k}$('cnt').textContent=n?n+'件の求人があります。':'条件に合う求人はありません。条件をゆるめてみてください。'};for(const i of['fp','fe','fo','fs'])$(i).addEventListener('change',r);r()})()</script>'''
 def page(j,sample=False):
     t,m=j.get('apply_tel'),j.get('apply_mail')
     go=(f'<a class="go" href="tel:{t}">{t} に電話する</a>' if t else '')+(f'<a class="go" href="mailto:{e(m)}">{e(m)}</a>' if m else '')
-    ap=lambda i:f'<div class="ap" id="{i}"><p><b>応募・問い合わせは、事業所へ直接</b></p>{go}<p class="n">{e(j["contact"])}。「訪問看護の求人サイトを見た」と伝えてください。このサイトは、応募する人の情報を受け取りません。</p></div>'
-    ph='<div class="ph">'+''.join(f'<figure>{img(x)}<figcaption>{e(x["alt"])}</figcaption></figure>' for x in j['photos'])+'</div>'
-    body=(MIHON if sample else '')+f'<h1>{e(j["title"])}</h1><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p><p id="end" class="mi" hidden>この求人の掲載は終わりました。</p>{ph}<div class="k"><ul><li><b>{e(j["pay"])}</b></li><li>{j["emp"]}・{ONC[j["oncall"]]}</li><li>{e(j["hours"])}</li></ul></div>{ap("ap")}'
+    ap=f'<aside class="ap" id="ap"><dl><div><dt>賃金</dt><dd class="pay">{e(j["pay"])}</dd></div><div><dt>働き方</dt><dd>{j["emp"]}・{ONC[j["oncall"]]}</dd></div><div><dt>勤務時間</dt><dd>{e(j["hours"])}</dd></div></dl>{go}<p class="n">応募・問い合わせは、事業所へ直接届きます。{e(j["contact"])}。「訪問看護の求人サイトを見た」と伝えてください。このサイトは、応募する人の情報を受け取りません。</p></aside>'
+    ph='<div class="ph bleed">'+''.join(f'<figure>{img(x)}<figcaption>{e(x["alt"])}</figcaption></figure>' for x in j['photos'])+'</div>'
+    body=(MIHON if sample else '')+f'<div class="jh wide"><h1>{e(j["title"])}</h1><p>{e(j["station"])}（{j["pref"]}{e(j["city"])}）</p></div><p id="end" class="mi" hidden>この求人の掲載は終わりました。</p>{ph}<div class="two wide"><div>'
     body+='<h2>どんな事業所か</h2>'+''.join(f'<p>{e(x)}</p>' for x in j['intro'].split('\n') if x)
     if j.get('day'):body+='<h2>1日の流れ</h2><ol class="day">'+''.join(f'<li><b>{e(h)}</b><span>{e(x)}</span></li>' for h,x in j['day'])+'</ol>'
     body+='<h2>働き方の実際</h2>'+tbl((l,e(j.get(k) or '回答なし。面接で確かめてください')) for k,l in REAL)
     body+='<h2>募集の内容</h2>'+tbl([(l,e(j[k])) for k,l in MUST+COND])
     ab=[(l,e(j[k])) for k,l in ABOUT if j.get(k)]
     if ab:body+='<h2>事業所の情報</h2>'+tbl(ab)
-    body+=ap('ap2')
-    body+=f'<p class="n">掲載日：{ymd(j["posted"])}。事業所に内容を確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。条件が変わっていることもあるので、応募のときに必ず確かめてください。</p><a href="/check/">面接で聞く質問リストを作る</a>'
-    body+=f'<script>if(new Date(Date.now()+324e5).toISOString().slice(0,10)>"{j["until"]}"){{document.getElementById("end").hidden=false;for(const i of["ap","ap2"])document.getElementById(i).hidden=true}}</script>'
+    body+=f'<p class="n">掲載日：{ymd(j["posted"])}。事業所に内容を確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。条件が変わっていることもあるので、応募のときに必ず確かめてください。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go.split("</a>")[0]}</a></div>'
+    body+=f'<script>if(new Date(Date.now()+324e5).toISOString().slice(0,10)>"{j["until"]}"){{document.getElementById("end").hidden=false;for(const i of["ap","bar"])document.getElementById(i).hidden=true}}</script>'
     ld=None if sample else {'image':['https://kango.shiokonbu.com/photos/'+x['file'] for x in j['photos']],'@context':'https://schema.org','@type':'JobPosting','title':j['title'],'description':''.join(f'<p>{l}：{e(j[k])}</p>' for k,l in MUST+COND),'datePosted':j['posted'],'validThrough':j['until']+'T23:59:59+09:00','employmentType':EMP[j['emp']],'directApply':False,'hiringOrganization':{'@type':'Organization','name':j['employer']},'jobLocation':{'@type':'Place','address':{'@type':'PostalAddress','addressCountry':'JP','addressRegion':j['pref'],'addressLocality':j['city'],'streetAddress':j['workplace']}},'baseSalary':{'@type':'MonetaryAmount','currency':'JPY','value':{'@type':'QuantitativeValue','minValue':j['pay_min'],**({'maxValue':j['pay_max']} if j.get('pay_max') else {}),'unitText':{'時給':'HOUR','月給':'MONTH'}[j['pay_unit']]}}}
     return(f'/jobs/{j["id"]}/',f'{j["title"]}｜{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人',f'{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人。{j["emp"]}、{ONC[j["oncall"]]}、{j["pay"]}。',body,ld)
+KNOW='<section class="know wide"><div><h2>求人ページで分かること</h2><p class="lead">求人票には書かれにくいことを、事業所に同じ項目で聞いています。答えのない項目は「回答なし」と、そのまま載せます。</p></div><ul>'+''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in[('オンコールの回数','月に何回か。電話と出動はどのくらいか'),('オンコールの手当','待機、電話、出動のそれぞれの金額'),('出動した翌日の勤務','休めるのか、遅く出られるのか'),('1人で訪問するまでの同行','何週間いっしょに回るのか'),('1日の訪問件数','移動と記録の時間も含めて'),('移動の方法','車か、自転車か'),('60代の職員','長く働いている人がいるか')])+'</ul></section>'
 def photos(js,out,base=None):
     for j in js:
         for x in j['photos']:
             d=f'{out}/photos/{x["file"]}';os.makedirs(os.path.dirname(d),exist_ok=True);shutil.copyfile(os.path.join(base or HERE,x.get('dir','../photos'),x['file']),d)
 def keisai():
     uk='<a class="go" href="#form">掲載を申し込む</a>' if UKETSUKE else '<p class="mi">申し込みの受付は準備中です。</p>'
-    fm=f'<h2 id="form">掲載の申し込み</h2><p>この画面で書いて送れます。ご担当者の名前とメールアドレスは、内容の確認と掲載の連絡だけに使い、サイトには載せません。フォームはGoogleのしくみを使っています。</p><div class="fm"><iframe src="{e(UKETSUKE)}?embedded=true" title="掲載の申し込みフォーム" loading="lazy"></iframe></div>' if UKETSUKE else ''
-    li=lambda xs:'<ul>'+''.join(f'<li>{l}</li>' for _,l in xs)+'</ul>'
+    fm=f'<h2 id="form">掲載の申し込み</h2><p>この画面で書いて送れます。ご担当者の名前とメールアドレスは、内容の確認と掲載の連絡だけに使い、サイトには載せません。フォームはGoogleのしくみを使っています。</p><div class="fm wide"><iframe src="{e(UKETSUKE)}?embedded=true" title="掲載の申し込みフォーム" loading="lazy"></iframe></div>' if UKETSUKE else ''
+    li=lambda xs:'<ul class="col">'+''.join(f'<li>{l}</li>' for _,l in xs)+'</ul>'
     return('/keisai/','訪問看護の求人を無料で掲載｜事業所の方へ','訪問看護ステーションの求人を無料で掲載できます。必要な項目、掲載までの流れ、載せられない求人をまとめました。',
     '<h1>訪問看護の求人を、無料で掲載できます</h1><p>掲載料も、採用が決まったときの費用もかかりません。応募は、事業所へ直接届きます。</p>'+uk+
     '<h2>掲載までの流れ</h2><ol><li>申し込みフォームに、下の項目を書いて送る</li><li>こちらで、事業所が実在することと、内容に足りないところがないかを確かめる</li><li>サイトに載せる。掲載の期限は最長3か月で、続けるときは内容を確かめ直す</li></ol>'

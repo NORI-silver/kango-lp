@@ -40,7 +40,7 @@ qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}">
 JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
 ('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
-f'<section class="hero bleed"><img src="/img/yoru.svg" width="1600" height="900" alt="夜の町で、明かりのついた家へ自転車で向かう訪問看護師の絵" fetchpriority="high"><div class="tx"><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>働く前に知りたいことを、写真といっしょに。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a></div></section>'
+f'<section class="hero bleed"><div class="tx"><p class="eyebrow">訪問看護の求人・転職ガイド</p><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="{"#jobs" if JOBS else "/check/"}">{"求人を見る" if JOBS else "面接で聞く質問リストを作る"}</a><div class="paths"><a href="#jobs">掲載中の求人</a><a href="/guide/oncall-nashi/">オンコールを知る</a></div></div><figure class="art"><img src="/img/yoru.svg" width="1600" height="900" alt="夜の住宅街を自転車で訪問先へ向かう看護師のイラスト" fetchpriority="high"></figure></section>'
 +(J.MIHON if SAMPLE else '')+J.listing(JOBS)
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW

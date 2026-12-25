@@ -3,8 +3,11 @@ import json,html,os,shutil,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
-DATES={}
+DATES={p:'2026-12-25' for p in('/','/about/','/keisai/')}
 from theme import *
+import jobs as J
+# --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
+SAMPLE='--sample' in sys.argv
 CSS='''*{box-sizing:border-box}html{color-scheme:only light;background:#fff}body{margin:0;color:#1d2326;background:#fff;font:400 17px/1.9 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
 :lang(en) body,body:lang(en){font-family:Inter,system-ui,sans-serif;line-height:1.7}
 a{color:var(--ac)}.w{max-width:760px;margin:0 auto;padding:0 20px}header{border-bottom:1px solid #dfe4e4}header .w{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding-top:12px;padding-bottom:12px}
@@ -17,20 +20,21 @@ label.c{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;bord
 footer{border-top:1px solid #dfe4e4;margin-top:64px;padding:26px 0 44px;font-size:15px;color:#59646a}:focus-visible{outline:3px solid var(--ac);outline-offset:3px}'''
 def site(out,host,lang,name,head,css,nav,foot,pages):
     shutil.rmtree(out,ignore_errors=True);e=html.escape
-    for p,t,d,body in pages:
+    for p,t,d,body,*x in pages:
         u=f'https://{host}{p}';h1=re.search(r'<h1>(.*?)</h1>',body)[1]
         ld={'@context':'https://schema.org','@type':'WebSite' if p=='/' else 'Article','name' if p=='/' else 'headline':name if p=='/' else re.sub('<.*?>','',h1),'url':u,'inLanguage':lang}
         if p!='/':ld|={'datePublished':'2026-12-24','dateModified':DATES.get(p,'2026-12-24'),'description':d}
+        if x:ld=x[0] or ld
         os.makedirs(out+p,exist_ok=True)
         open(out+p+'index.html','w').write(f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{e(t)}</title><meta name="description" content="{e(d)}"><link rel="canonical" href="{u}">
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="{e(name)}"><meta property="og:type" content="{'website' if p=='/' else 'article'}">
-<meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
+{'<meta name="robots" content="noindex">' if SAMPLE else ''}<meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
 <script src="/assets/ga.js" defer></script>
 {head}<style>{css}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>
 <body><header><div class="w"><a class="b" href="/">{name}</a>{''.join(f'<a href="{a}">{b}</a>' for a,b in nav)}</div></header><main class="w">{body}</main><footer><div class="w">{foot}</div></footer></body></html>''')
-    open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}{p[0]}</loc><lastmod>{DATES.get(p[0],"2026-12-24")}</lastmod></url>' for p in pages)+'</urlset>\n')
+    open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}{p[0]}</loc><lastmod>{(p[4]['datePosted'] if len(p)>4 and p[4] else DATES.get(p[0],"2026-12-24"))}</lastmod></url>' for p in pages)+'</urlset>\n')
     open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: https://{host}/sitemap.xml\n');open(out+'/CNAME','w').write(host+'\n');open(out+'/.nojekyll','w').close()
     os.makedirs(out+'/assets');open(out+'/assets/ga.js','w').write(open(HERE+'/ga.tpl.js').read().replace('__HOST__',host).replace('__TOOLS__','["b"]'))
 T=lambda rows:'<div class="t"><table>'+''.join('<tr>'+''.join(f'<{"th" if i==0 or j==0 else "td"}>{c}</{"th" if i==0 or j==0 else "td"}>' for j,c in enumerate(r))+'</tr>' for i,r in enumerate(rows))+'</table></div>'
@@ -43,10 +47,11 @@ SR=f'<h2>出典</h2><ul class="n"><li><a href="{NC}">日本看護協会「2024�
 FIND='<h2>求人はどこで探すか</h2>'+T([['探し方','向いている使い方'],['<a href="https://www.nurse-center.net/">eナースセンター</a>','看護協会が運営する、看護職向けの無料の職業紹介。復職の相談もできる'],['<a href="https://www.hellowork.mhlw.go.jp/">ハローワーク</a>','地元の求人を広く見る。窓口で条件の確認を頼める'],['<a href="https://www.kaigokensaku.mhlw.go.jp/">介護サービス情報公表システム</a>','国のサイト。気になる事業所の職員数や体制を、応募前に調べる'],['民間の紹介会社','条件の交渉を任せたいとき。連絡の方法と回数を、最初に伝えておく']])
 QS=[['オンコールの負担','オンコールの当番は、1人あたり月に何回ですか？'],['オンコールの負担','夜間や休日の電話は、実際に月に何回ほどありますか？そのうち出動は何回ですか？'],['オンコールの負担','入職後に、オンコールへ入るようお願いされる可能性はありますか？'],['オンコールの負担','待機、電話、出動の手当は、それぞれいくらですか？'],['出動の翌日','夜中に出動した翌日の勤務は、どうなりますか？'],['教育','1人で訪問するまでに、同行訪問は何週間ありますか？'],['教育','判断に迷ったとき、訪問先から誰に相談できますか？'],['訪問の量','1日の訪問は何件ですか？移動と記録の時間は、勤務時間に入りますか？'],['移動','移動は車ですか、自転車ですか？事故のときの保険は、どうなっていますか？'],['人の定着','この1年で、入職した方と退職した方は何人ですか？'],['年齢と体力','60代のスタッフはいますか？定年と再雇用の決まりを教えてください。'],['働く日数','子どもの急病などで休むとき、訪問は誰が代わりますか？']]
 qbox=''.join(f'<label class="c"><input type="checkbox" value="{html.escape(q)}"><span>{q}<br><small class="n">{k}</small></span></label>' for k,q in QS)
+JOBS=J.load(J.HERE+'/jobs-sample.json' if SAMPLE else None)
 kango=[
-('/','訪問看護の転職ガイド｜オンコール・60歳から・面接で聞くこと','訪問看護へ転職する前に確かめたいことを、公的な調査をもとにまとめたガイド。オンコールの回数と手当、60歳からの働き方、面接で聞く質問リスト。',
-f'<div class="hero full"><div><h1>訪問看護の夜は、どのくらい忙しい？</h1><p>オンコールの当番は、1か月の30夜のうち平均7.7回です。求人票だけでは分かりにくいことを、公的な調査をもとにまとめました。会員登録はいりません。</p><a class="go" href="/check/">面接で聞く質問リストを作る</a></div>{NIGHTS}</div><p class="n" style="margin-top:26px">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。<a href="{JNA}">日本看護協会の調査</a></p>'
-'<h2>ガイド</h2><div class="cards"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a></div>'+FIND),
+('/','訪問看護の求人｜オンコールの回数・手当・同行期間まで分かる','訪問看護の求人サイト。オンコールの回数と手当、1人で訪問するまでの同行期間、訪問件数、60代の職員がいるかまで載せます。会員登録なしで、事業所へ直接応募できます。',
+f'<div class="hero full"><div><h1>夜の当番まで分かる、訪問看護の求人</h1><p>オンコールの当番は、1か月の30夜のうち平均7.7回。けれど、事業所による差は大きいです。このサイトの求人には、回数、手当、同行の期間、訪問の件数まで載せます。会員登録はいりません。応募は事業所へ直接届きます。</p><a class="go" href="#jobs">求人を見る</a></div>{NIGHTS}</div><p class="n" style="margin-top:26px">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。<a href="{JNA}">日本看護協会の調査</a></p>'
++(J.MIHON if SAMPLE else '')+J.listing(JOBS)+FIND.replace('求人はどこで探すか','公的な窓口などで探す')+'<h2>応募の前に読むガイド</h2><div class="cards"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a><a href="/keisai/"><b>事業所の方へ</b>求人を無料で掲載できます</a></div>'),
 ('/guide/oncall-nashi/','オンコールなしの訪問看護はある？働き方3つと求人票の読み方','オンコールなしで働ける訪問看護はあります。働き方の3つの形、求人票の「オンコールなし」の読み方、面接で聞くこと、給与への影響をまとめました。',
 '<h1>オンコールなしの訪問看護はある？働き方と、求人票の読み方</h1><div class="k"><p>結論</p><p>あります。多くは「日中だけのパート」か「当番を分けている事業所の常勤」です。求人票の「オンコールなし」が、いつまで、誰に当てはまるのかを面接で確かめてください。</p></div>'
 '<h2>オンコールとは</h2><p>夜間や休日に、利用者さんや家族からの電話を受け、必要なら訪問する当番です。日本看護協会の調査では、夜間をオンコールで対応している事業所が90.6%でした。夜間の対応をしていない事業所は6.5%です。</p>'
@@ -61,6 +66,7 @@ f'<div class="hero full"><div><h1>訪問看護の夜は、どのくらい忙し�
 +'<h2>応募の前に決めておくと、迷わない3つ</h2>'+L(['週に何日、何時間までなら、翌日に疲れが残らないか','できない動作（重い介助、夜の運転など）は何か','収入の目標。年金を受け取っている人は、働き方で受取額が変わることがあるため、年金事務所で確かめる'],'ol')+'<a class="go" href="/check/">面接で聞く質問を選ぶ</a>'+FIND+SR),
 ('/check/','訪問看護の面接で聞く質問リスト｜選んでコピーできる','訪問看護の面接で聞きたい12の質問。オンコール、同行訪問、訪問件数、退職者数など、気になるものを選んでコピーできます。',
 '<h1>面接で聞く質問リスト</h1><p>気になるものを選んで、最後のボタンを押してください。5つほどに絞ると、面接で聞きやすくなります。選んだ内容は、どこにも送られません。</p>'+qbox+'''<p style="margin-top:24px"><button id="b">選んだ質問をコピーする</button></p><div id="o" hidden aria-live="polite"></div><h2>聞きにくいときの言い方</h2><p>「長く続けたいので、働き方を具体的に教えてください」と先に伝えると、条件だけを気にしている印象になりにくくなります。</p><script>document.getElementById('b').onclick=async e=>{const o=document.getElementById('o'),q=[...document.querySelectorAll('.c input:checked')].map(x=>'・'+x.value);o.hidden=false;if(!q.length){o.textContent='質問を1つ以上選んでください。';return}o.textContent=q.join('\\n');try{await navigator.clipboard.writeText(o.textContent);e.target.textContent='コピーしました'}catch{e.target.textContent='下の文を長押しでコピーしてください'}setTimeout(()=>e.target.textContent='選んだ質問をコピーする',2500)}</script>'''),
-('/about/','このサイトについて｜訪問看護の転職ガイド','訪問看護の転職ガイドの運営と、記事の作り方について。',
-'<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護へ転職する人のための情報提供'],['していないこと','求人の紹介、応募の取り次ぎ、事業所への連絡'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['誤りの連絡','<a href="https://github.com/NORI-silver/kango-lp/issues">GitHubの連絡ページ</a>から。公開の場なので、個人情報は書かないでください']])+JA)]
-site(OUT,'kango.shiokonbu.com','ja','訪問看護の転職ガイド',KANGO_HEAD,KANGO_CSS,[('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト')],'<p>このサイトは情報提供だけを行い、求人の紹介はしていません。条件は、必ず応募先に確かめてください。</p><p><a href="/about/">このサイトについて・アクセス解析</a></p>',kango)
+J.keisai(),*[J.page(j,SAMPLE) for j in JOBS],
+('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
+'<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['誤りの連絡','<a href="https://github.com/NORI-silver/kango-lp/issues">GitHubの連絡ページ</a>から。公開の場なので、個人情報は書かないでください']])+JA)]
+site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',KANGO_HEAD,KANGO_CSS+J.CSS,[('/#jobs','求人'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','事業所の方へ')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。</p><p><a href="/about/">このサイトについて・アクセス解析</a></p>',kango)

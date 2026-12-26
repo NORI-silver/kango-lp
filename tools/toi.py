@@ -7,7 +7,7 @@ PLACE={'練馬区':(35.736,139.652),'杉並区':(35.700,139.636),'墨田区':(35
 CSS=open(J.HERE+'/toi.css',encoding='utf-8').read();JS=open(J.HERE+'/toi.js',encoding='utf-8').read()
 TO='<ul class="to"></ul>'
 def row(j):
-    d={'i':j['id'],'s':j['station'],'c':j['city'],'e':j['emp'],'o':j['oncall'],'t':'|'.join(J.tags(j)),'l':','.join(map(str,PLACE.get(j['city'],()))),'u':j['until'],'h':j.get('src') or f'/jobs/{j["id"]}/','n':j.get('apply_tel') or ''}
+    d={'i':j['id'],'s':j['station'],'c':j['city'],'e':j['emp'],'o':j['oncall'],'t':'|'.join(J.tags(j)),'l':','.join(map(str,PLACE.get(j['city'],()))),'u':j['until'],'h':j.get('src') or f'/jobs/{j["id"]}/','n':j.get('apply_tel') or '','m':j.get('apply_mail') or ''}
     more=[(l,e(j[k])) for k,l in[('oncall_count','オンコールの回数'),('hours','勤務時間'),('holidays','休日'),('move','移動の方法'),('accompany','同行'),('visits','1日の訪問件数')] if j.get(k)]
     return f'<article class="cd" {" ".join(f'data-{k}="{e(v)}"' for k,v in d.items())}><label><input type="checkbox"><span class="bx" aria-hidden="true"></span><span class="tt"><b>{e(j["station"])}</b><span>{e(j["title"])}</span></span></label><div class="in2"><p class="wy"></p><p>{j["pref"]}{e(j["city"])}・{j["emp"]}・{J.ONC[j["oncall"]]}</p><p class="pay">{e(j["pay"])}</p><details><summary>くわしい条件</summary>{J.tbl(more)}</details></div></article>'
 def page(js,copy=True):

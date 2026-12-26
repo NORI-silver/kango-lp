@@ -14,8 +14,15 @@
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
   document.head.appendChild(s);
   // 道具が使われた回数だけを数える（選んだ中身は送らない）
+  // 事業所へ進んだ回数も数える（2026-12-26 Nori「つないだ数はかなり重要」）。送るのは種類とページだけ。入力した文・名前・電話番号・メールアドレスは送らない。
+  //   tel_click＝電話を押した／mail_click＝メールアプリを開いた／official_site＝事業所の公式ページへ進んだ／toi_copy＝問い合わせの文をコピーした
   document.addEventListener("click", function(e){
-    var b = e.target.closest && e.target.closest("button[id]");
+    var t = e.target.closest && e.target, b = t && t.closest("button[id]"), a = t && t.closest("a[href]");
     if (b && __TOOLS__.indexOf(b.id) >= 0) gtag("event", "tool_use", {tool: b.id, page_path: location.pathname});
+    if (b && b.id === "cp") gtag("event", "toi_copy", {page_path: location.pathname});
+    if (!a) return;
+    var h = a.getAttribute("href") || "", ev = /^tel:/.test(h) ? "tel_click" : /^mailto:/.test(h) ? "mail_click" :
+      (/^https?:/.test(h) && a.hostname !== location.hostname && (a.classList.contains("go") || a.closest(".to"))) ? "official_site" : "";
+    if (ev) gtag("event", ev, {page_path: location.pathname});
   });
 })();

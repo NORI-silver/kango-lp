@@ -21,7 +21,7 @@ if(all.length>=6)for(const[h,s]of sets){
   const r=document.createElement('section');r.className='rw';
   r.innerHTML='<div class="hd"><h3></h3><div class="ar"><button type="button" aria-label="前へ">‹</button><button type="button" aria-label="次へ">›</button></div></div><div class="ln"></div>';
   const t=r.querySelector('h3');if(s){const b=document.createElement('button');b.type='button';b.textContent=h;b.onclick=()=>{Object.assign(S,{p:'',e:'',o:'',t:[]},s,{t:[...(s.t||[])]});draw();top()};t.append(b)}else t.textContent=h;
-  const l=r.querySelector('.ln');m.slice(0,12).forEach(x=>l.append(x.cloneNode(true)));
+  const l=r.querySelector('.ln');m.forEach(x=>l.append(x.cloneNode(true)));
   r.querySelectorAll('.ar button').forEach((b,i)=>b.onclick=()=>l.scrollBy({left:(i?1:-1)*l.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
   l.addEventListener('scroll',()=>arrows(r),{passive:true});rows.append(r)}
 addEventListener('resize',()=>$$('.rw').forEach(arrows));

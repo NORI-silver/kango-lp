@@ -100,6 +100,7 @@ def page_web(j,sample=False):
     body+='<h2>募集の内容</h2>'+tbl([(l,e(j[k])) for k,l in MUST+COND if j.get(k)])
     ab=[(l,e(j[k])) for k,l in ABOUT if j.get(k)]
     if ab:body+='<h2>事業所の情報</h2>'+tbl(ab)
+    if j.get("apply_mail_src") and j.get("apply_mail_confirmed"):body+=f'<p class="n">応募用メールの出典：<a href="{e(j["apply_mail_src"])}" rel="noopener">公式の採用案内</a>（確認日：{ymd(j["apply_mail_confirmed"])}）。</p>'
     body+=f'<p class="n">採用ページを確かめた日：{ymd(j["confirmed"])}。掲載の期限：{ymd(j["until"])}。載せていない条件や、変わっている条件があるかもしれません。応募の前に、必ず公式の採用ページと事業所で確かめてください。</p><p class="n">事業所の方へ：内容の訂正や掲載の取りやめは、<a href="/contact/">お問い合わせフォーム</a>からお知らせください。すぐに直すか、取り下げます。写真や職場の紹介を加えることも、無料でできます。</p><a class="sub" href="/check/">面接で聞く質問リストを作る</a></div>{ap}</div><div class="bar" id="bar">{go.replace("公式の採用ページ","公式ページ")}<a class="go ln2" href="/toi/#{j["id"]}">まとめて問い合わせる</a></div>'
     body+=f'<script>if(new Date(Date.now()+324e5).toISOString().slice(0,10)>"{j["until"]}"){{document.getElementById("end").hidden=false;for(const i of["ap","bar"])document.getElementById(i).hidden=true}}</script>'
     return(f'/jobs/{j["id"]}/',f'{j["title"]}｜{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人',f'{j["station"]}（{j["pref"]}{j["city"]}）の訪問看護の求人。{j["emp"]}、{ONC[j["oncall"]]}、{j["pay"]}。公式の採用ページの内容をまとめました。',body)

@@ -5,6 +5,7 @@ OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
 DATES={p:'2026-12-25' for p in('/','/about/','/keisai/','/contact/','/toi/','/guide/oncall-nashi/','/guide/60sai/')}
 DATES.update({p:"2026-12-26" for p in ['/', '/toi/', '/jobs/goodlife-chuo/', '/jobs/suehiro-adachi/', '/jobs/gift-katsushika/', '/jobs/ryujin-shinagawa/', '/jobs/goldirocks-itabashi/', '/jobs/starq-edogawa/', '/jobs/homecare-bunkyo/', '/jobs/homecare-kita/', '/jobs/kanade-ota/', '/jobs/kirameki-shinjuku-part/', '/jobs/kirameki-arakawa/']})
+DATES.update({p:"2026-12-27" for p in ['/', '/toi/', '/jobs/mirumiru-minato/', '/jobs/akari-koto/', '/jobs/heartful-meguro/', '/jobs/smiloop-chiyoda/', '/jobs/ishikai-komae/', '/jobs/wakaba-inagi/', '/jobs/machida-hospital/', '/jobs/familynurse-chofu/', '/jobs/ai-tama/', '/jobs/smile-hino/']})
 import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

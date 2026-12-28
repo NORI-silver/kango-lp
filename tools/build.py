@@ -12,6 +12,7 @@ DATES.update({p:'2026-12-27' for p in ['/', '/toi/', '/jobs/medper-mitaka/', '/j
 DATES.update({p:'2026-12-28' for p in ['/', '/toi/', '/jobs/wafukai-ome/', '/jobs/sunflower-higashimurayama/', '/jobs/kensei-musashimurayama/', '/jobs/medper-nishitokyo/', '/jobs/sophia-kokubunji/', '/jobs/totalcare-higashikurume/', '/jobs/totalcare-higashikurume-part/']})
 DATES.update({p:'2026-12-28' for p in ['/', '/toi/', '/jobs/maruco-sagamihara/', '/jobs/seya-medical-yokohama/', '/jobs/tomorrow-minamimaioka/', '/jobs/tomorrow-yayoidai/', '/jobs/tomorrow-ichizawa/', '/jobs/hopath-kawasaki-takatsu/', '/jobs/fureai-chigasaki/', '/jobs/marugoto-kawasaki-saiwai/']})
 DATES.update({p:'2026-12-28' for p in ['/', '/toi/', '/jobs/shonan-atsugi-full/', '/jobs/shonan-atsugi-part/', '/jobs/kaede-atsugi/', '/jobs/kaede-yamato/', '/jobs/hapikea-kamakura/', '/jobs/aile-yamato-full/', '/jobs/aile-yamato-part/', '/jobs/lifetune-yokosuka-full/', '/jobs/lifetune-yokosuka-part/']})
+DATES.update({p:'2026-12-28' for p in ['/', '/toi/', '/jobs/heartful-urawa-full/', '/jobs/heartful-urawa-part/', '/jobs/mizuho-kawagoe-full/', '/jobs/mizuho-kawagoe-part/', '/jobs/mizuho-shiki-full/', '/jobs/mizuho-shiki-part/', '/jobs/nijihana-yashio/', '/jobs/itsuki-saitama-midori/', '/jobs/itsuki-ageo-week4/']})
 import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

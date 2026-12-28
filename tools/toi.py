@@ -10,6 +10,7 @@ PLACE.update({'三鷹市': (35.683, 139.560), '昭島市': (35.703, 139.357), '�
 CSS=open(J.HERE+'/toi.css',encoding='utf-8').read();JS=open(J.HERE+'/toi.js',encoding='utf-8').read()
 TO='<ul class="to"></ul>'
 PLACE.update({'青梅市': (35.788, 139.275), '東村山市': (35.755, 139.469), '国分寺市': (35.699, 139.462), '東久留米市': (35.758, 139.530), '武蔵村山市': (35.755, 139.387), '西東京市': (35.725, 139.539)})
+PLACE.update({'横浜市瀬谷区': (35.466, 139.499), '横浜市戸塚区': (35.4, 139.533), '横浜市泉区': (35.418, 139.489), '横浜市旭区': (35.475, 139.545), '川崎市高津区': (35.599, 139.608), '川崎市幸区': (35.544, 139.687), '相模原市中央区': (35.571, 139.373), '茅ヶ崎市': (35.334, 139.404)})
 def row(j):
     d={'i':j['id'],'s':j['station'],'c':j['city'],'e':j['emp'],'o':j['oncall'],'t':'|'.join(J.tags(j)),'l':','.join(map(str,PLACE.get(j['city'],()))),'u':j['until'],'h':j.get('src') or f'/jobs/{j["id"]}/','n':j.get('apply_tel') or '','m':j.get('apply_mail') or ''}
     more=[(l,e(j[k])) for k,l in[('oncall_count','オンコールの回数'),('hours','勤務時間'),('holidays','休日'),('move','移動の方法'),('accompany','同行'),('visits','1日の訪問件数')] if j.get(k)]

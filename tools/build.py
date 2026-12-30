@@ -19,6 +19,7 @@ DATES.update({p:'2026-12-29' for p in ['/', '/toi/', '/jobs/hinata-toyota/', '/j
 DATES.update({p:"2026-12-29" for p in ['/', '/toi/', '/jobs/hanaemi-fukuoka-minami/', '/jobs/hanaemi-fukuoka-sawara/', '/jobs/hanaemi-fukuoka-chuo/', '/jobs/hanaemi-fukuoka-higashi/', '/jobs/hanaemi-chikushino/', '/jobs/fukurou-fukuoka-sawara/', '/jobs/youhi-kitakyushu-kokuraminami/']})
 DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/link-itami/', '/jobs/popcare-nishinomiya/', '/jobs/saintcare-ishinomaki-akebono/', '/jobs/saintcare-sendai-izumi/', '/jobs/saintcare-sendai-miyagino/', '/jobs/saintcare-sendai-taihaku-part/']})
 DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/yamanote-sapporo-nishi/', '/jobs/with-muko-full/', '/jobs/lino-hamamatsu-chuo/', '/jobs/saintcare-shizuoka-ryunan/', '/jobs/saintcare-yaizu/', '/jobs/step-kyoto-yamanouchi/']})
+DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/hirkango-hiroshima/', '/jobs/hirkango-hibiki/', '/jobs/kagayaki-hiroshima-minami/', '/jobs/asahi-okayama-kita/', '/jobs/shinjinkai-gosen/']})
 import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

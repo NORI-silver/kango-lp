@@ -22,6 +22,7 @@ DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/yamanote-sapporo-nis
 DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/hirkango-hiroshima/', '/jobs/hirkango-hibiki/', '/jobs/kagayaki-hiroshima-minami/', '/jobs/asahi-okayama-kita/', '/jobs/shinjinkai-gosen/']})
 DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/lc-nagano/', '/jobs/kakaritsuke-tsukuba/', '/jobs/nextep-koshi/', '/jobs/cocoa-kumamoto-chuo/', '/jobs/wadewade-tsukuba-week4/']})
 DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/satsuki-utsunomiya/', '/jobs/wadewade-kanuma-7h/', '/jobs/kanon-gifu/', '/jobs/fureai-kasamatsu/', '/jobs/maru-maebashi/']})
+DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/walk-otsu-katata/', '/jobs/walk-otsu-zeze/', '/jobs/walk-takashima/', '/jobs/yuki-ritto/', '/jobs/aoi-nara/', '/jobs/atom-nara/']})
 import jobs as J, style as S, toi as Q
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

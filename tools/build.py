@@ -26,6 +26,7 @@ DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/walk-otsu-katata/', 
 DATES.update({p:'2026-12-31' for p in ['/', '/guide/kyuryo/', '/guide/oncall-nashi/']})
 # 記事を公開した日。書かないページは 2026-12-24
 PUB={'/guide/kyuryo/':'2026-12-31'}
+DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/saintcare-yokkaichi/', '/jobs/saintcare-fukushima-chuo/', '/jobs/saintcare-wakayama/', '/jobs/daruma-wakayama/', '/jobs/wako-wakayama/']})
 import jobs as J, style as S, toi as Q, kyuryo as K
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

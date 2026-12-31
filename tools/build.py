@@ -23,7 +23,10 @@ DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/hirkango-hiroshima/'
 DATES.update({p:'2026-12-30' for p in ['/', '/toi/', '/jobs/lc-nagano/', '/jobs/kakaritsuke-tsukuba/', '/jobs/nextep-koshi/', '/jobs/cocoa-kumamoto-chuo/', '/jobs/wadewade-tsukuba-week4/']})
 DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/satsuki-utsunomiya/', '/jobs/wadewade-kanuma-7h/', '/jobs/kanon-gifu/', '/jobs/fureai-kasamatsu/', '/jobs/maru-maebashi/']})
 DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/walk-otsu-katata/', '/jobs/walk-otsu-zeze/', '/jobs/walk-takashima/', '/jobs/yuki-ritto/', '/jobs/aoi-nara/', '/jobs/atom-nara/']})
-import jobs as J, style as S, toi as Q
+DATES.update({p:'2026-12-31' for p in ['/', '/guide/kyuryo/', '/guide/oncall-nashi/']})
+# 記事を公開した日。書かないページは 2026-12-24
+PUB={'/guide/kyuryo/':'2026-12-31'}
+import jobs as J, style as S, toi as Q, kyuryo as K
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv
 # --toi：サイトが受け取って届ける形の見本（/toi/send/）を入れる（確認用。公開用のフォルダへコピーしない）
@@ -35,7 +38,7 @@ def site(out,host,lang,name,head,css,nav,foot,pages):
     for p,t,d,body,*x in pages:
         u=f'https://{host}{p}';h1=re.search(r'<h1>(.*?)</h1>',body)[1]
         ld={'@context':'https://schema.org','@type':'WebSite' if p=='/' else 'Article','name' if p=='/' else 'headline':name if p=='/' else re.sub('<.*?>','',h1),'url':u,'inLanguage':lang}
-        if p!='/':ld|={'datePublished':'2026-12-24','dateModified':DATES.get(p,'2026-12-24'),'description':d}
+        if p!='/':ld|={'datePublished':PUB.get(p,'2026-12-24'),'dateModified':DATES.get(p,'2026-12-24'),'description':d}
         if x:ld=x[0] or ld
         os.makedirs(out+p,exist_ok=True)
         open(out+p+'index.html','w').write(f'''<!doctype html>
@@ -69,15 +72,16 @@ kango=[
 +('<section class="bn wide" style="max-width:1344px"><img src="/img/kangoshi.webp" width="2720" height="1530" alt="タブレットを手に、笑顔で働く看護師" loading="lazy"><div><h1>夜の当番まで分かる、<br>訪問看護の求人</h1><p>オンコールの回数も、手当も、同行期間も。<br>応募前に知りたい働き方を確かめられます。</p><a class="go" href="/guide/oncall-nashi/">オンコールを知る</a></div></section>' if JOBS else '')
 +S.NIGHT+'<p class="n">図の並び方は一例です。訪問看護ステーションで、オンコール待機をした人の回答の平均。回数は2024年12月のもの。手当のない人も含むとみられます。事業所による差は大きいので、面接で必ず確かめてください。日本看護協会の調査から（<a href="/guide/oncall-nashi/#src">出典</a>）。</p></section>'
 +J.KNOW
-+'<h2 class="wide">応募の前に読むガイド</h2><div class="gd wide"><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a></div>'
++'<h2 class="wide">応募の前に読むガイド</h2><div class="gd g4 wide"><a href="/guide/kyuryo/"><b>訪問看護師の給料と年収</b>平均の額と、求人票の見方</a><a href="/guide/oncall-nashi/"><b>オンコールなしの訪問看護はある？</b>3つの働き方と、求人票の読み方</a><a href="/guide/60sai/"><b>60歳からの看護師の仕事</b>体力に合う職場の選び方</a><a href="/check/"><b>面接で聞く質問リスト</b>気になるものを選んで、コピーできます</a></div>'
 '<section class="own bleed"><div><h2>訪問看護の事業所の方へ</h2><p>求人を無料で掲載できます。掲載料も、採用が決まったときの費用もかかりません。応募は、事業所へ直接届きます。</p></div><div class="to"><a class="go" href="/keisai/">掲載の案内を見る</a><p><a href="/contact/">質問・相談のフォームへ</a></p></div></section>'),
 ('/guide/oncall-nashi/','オンコールなしの訪問看護はある？働き方3つと求人票の読み方','オンコールなしで働ける訪問看護はあります。働き方の3つの形、求人票の「オンコールなし」の読み方、面接で聞くこと、給与への影響をまとめました。',
 '<h1>オンコールなしの訪問看護はある？働き方と、求人票の読み方</h1><div class="k"><p>結論</p><p>あります。多くは「日中だけのパート」か「当番を分けている事業所の常勤」です。求人票の「オンコールなし」が、いつまで、誰に当てはまるのかを面接で確かめてください。</p></div>'
 '<h2>オンコールとは</h2><p>夜間や休日に、利用者さんや家族からの電話を受け、必要なら訪問する当番です。日本看護協会の調査では、夜間をオンコールで対応している事業所が90.6%でした。夜間の対応をしていない事業所は6.5%です。</p>'
 '<h2>オンコールなしで働ける3つの形</h2>'+T([['形','働き方','向いている人'],['日中だけのパート','訪問は日中だけ。夜は常勤の職員が受け持つ','子育て中、復職、60歳から'],['当番を分けている事業所','希望者や管理者が夜を担い、ほかの常勤は日勤だけ','常勤で働き、夜は休みたい'],['夜間の対応をしていない事業所','事業所全体で、夜と休日の対応がない','完全に日中だけで働きたい']])
 +'<h2>求人票の「オンコールなし」の読み方</h2>'+L(['<b>「オンコールなし」</b>：事業所全体のことか、その求人だけのことかを確かめる','<b>「相談可」「少なめ」</b>：入職後に増えることがある。いまの回数を数字で聞く','<b>「慣れたらお願いします」</b>：いつからか、断れるのかを聞く'])
-+'<h2>給与への影響</h2><p>待機の手当は1回平均2,233円、回数は月平均7.7回でした。単純に掛けると<b>月に約1万7,000円</b>です。オンコールをしない場合は、この分がなくなると考えると比べやすくなります。電話や出動の手当は別です。</p>'
++'<h2>給与への影響</h2><p>待機の手当は1回平均2,233円、回数は月平均7.7回でした。単純に掛けると<b>月に約1万7,000円</b>です。オンコールをしない場合は、この分がなくなると考えると比べやすくなります。電話や出動の手当は別です。平均の月給や年収は、<a href="/guide/kyuryo/">訪問看護師の給料と年収</a>にまとめました。</p>'
 +'<h2>知っておきたい弱点</h2>'+L(['同じ常勤でも、月の収入が低くなることがある','急な状態の変化に対応する経験は、積みにくい','少ない人数に夜の負担が偏ると、職場の方針が変わることがある'])+'<a class="go" href="/check/">面接で聞く質問を選ぶ</a>'+FIND+SR),
+K.page(T,L,FIND),
 ('/guide/60sai/','60歳からの看護師の仕事｜体力に合う職場の選び方と探し方','60歳以上の看護師が働きやすい職場と、応募前に確かめたいこと。ナースセンターに登録する60歳以上の求職者は毎年1万3,000人台です。',
 '<h1>60歳からの看護師の仕事。体力に合う職場の選び方</h1><div class="k"><p>結論</p><p>職場の種類よりも、「勤務時間」「夜の当番」「移動の方法」の3つで選ぶと、無理なく続けやすくなります。</p></div>'
 '<h2>60歳を過ぎて仕事を探す人は、珍しくない</h2><p>都道府県のナースセンターに登録する60歳以上の求職者は、2022年度から毎年1万3,000人台で続いています。</p><p>2024年度の求人倍率は、看護職全体で2.51倍、訪問看護ステーションでは4.54倍でした。求人が多いという意味で、年齢を問わず採用されやすいという意味ではありません。</p>'
@@ -90,7 +94,7 @@ J.keisai(),*[J.page(j,SAMPLE,JOBS) for j in JOBS],*([Q.page(JOBS)] if JOBS else 
 f'<h1>お問い合わせ</h1><p>求人の掲載の相談、掲載中の内容の変更や終了、記事の誤りなどを、この画面で書いて送れます。お名前とメールアドレスは、返信だけに使います。フォームはGoogleのしくみを使っています。</p><p>求人への応募は、ここではなく、各求人ページにある事業所の連絡先へお願いします。求人の掲載は、<a href="/keisai/">掲載の案内</a>から申し込めます。</p><div class="fm s wide"><iframe src="{TOI}?embedded=true" title="お問い合わせフォーム" loading="lazy"></iframe></div>'),
 ('/about/','このサイトについて｜訪問看護の求人と転職ガイド','訪問看護の求人と転職ガイドの運営、求人の載せ方、記事の作り方について。',
 '<h1>このサイトについて</h1>'+T([['項目','内容'],['運営','個人（SHIOKONBU）'],['していること','訪問看護の事業所から依頼を受けた求人の掲載'+('、事業所の公式の採用ページに出ている求人の紹介' if WEB else '')+'と、転職する人のための情報提供'],['していないこと','求人のあっせん、応募の取り次ぎ、応募する人の情報の収集。応募は事業所へ直接届きます'],['写真と地図','求人の写真に「イメージ」とあるものは、Unsplashの街の写真で、事業所の写真ではありません。トップの看護師の写真は、AIで作ったイメージです。地図と地域の形は、<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_0.html">「国土数値情報（行政区域データ）」（国土交通省）</a>を加工して作成しました'],['求人の確かめ方','必要な項目がそろっているかを確かめ、確かめた日を求人ごとに書いています。掲載の期限は最長3か月です'],*([['公式ページからまとめた求人','事業所の公式の採用ページにある事実だけを、月に1回以上確かめて載せます。依頼を受けた掲載ではないことを、求人ごとに書いています。並び順は、載せた日の新しい順です。事業所から訂正や取りやめの連絡があれば、すぐに対応します']] if WEB else []),['記事の作り方','公的な調査などをAIが読んで下書きし、出典を付けています。看護の専門家による監修は、まだ受けていません'],['お金','事業所や紹介会社から、掲載料や紹介料は受け取っていません（2026年12月時点）'],['連絡先','<a href="/contact/">お問い合わせフォーム</a>（掲載の相談、内容の誤り、掲載の終了など）']])+JA)]
-site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS+LOOK,[('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人の写真に「イメージ」とあるものは街の写真で、事業所の写真ではありません。</p><p class="ct"><a href="/contact/">お問い合わせ</a></p>',kango)
+site(OUT,'kango.shiokonbu.com','ja','訪問看護の求人と転職ガイド',S.HEAD,S.CSS+LOOK,[('/guide/kyuryo/','給料'),('/guide/oncall-nashi/','オンコール'),('/guide/60sai/','60歳から'),('/check/','質問リスト'),('/keisai/','求人を掲載する')],'<p>このサイトは求人の掲載と情報提供だけを行い、あっせんや応募の取り次ぎはしていません。条件は、必ず応募先に確かめてください。トップの看護師の写真は、AIで作ったイメージです。求人の写真に「イメージ」とあるものは街の写真で、事業所の写真ではありません。</p><p class="ct"><a href="/contact/">お問い合わせ</a></p>',kango)
 J.photos(JOBS,OUT)
 if TOI_ON:
     for j in JOBS:

@@ -13,7 +13,7 @@ const TG={'短い時間で働ける':1,'ブランクのある人も応募でき�
 const near=x=>{const d=x.dataset,k=km(b.l,d.l),w=[];let n=0;
   if(d.c===b.c){n+=4;w.push('同じ地域')}else if(k<9){n+=3;w.push('近くの地域')}else if(k<16)n+=1;
   if(d.e===b.e){n+=3;if(d.e!=='常勤')w.push(d.e)}
-  if(d.o===b.o){n+=3;w.push({なし:'オンコールなし',選べる:'オンコールを選べる',あり:'オンコールあり'}[d.o])}
+  if(d.o===b.o){n+=3;w.push({なし:'オンコールなし',選べる:'オンコールを選べる',応相談:'オンコール応相談（免除未確認）',要確認:'オンコール要確認',あり:'オンコールあり'}[d.o])}
   for(const t of d.t.split('|'))if(t&&b.t.split('|').includes(t)){n+=TG[t]?2:1;w.push(t==='60'?'60代の職員がいる':t)}
   return{x,n:n-k/1000,w}};
 const seen=new Set([b.s]),A=all.filter(x=>x!==base).map(near).sort((p,q)=>q.n-p.n).filter(({x})=>!seen.has(x.dataset.s)&&seen.add(x.dataset.s));

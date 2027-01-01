@@ -5,7 +5,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));e=lambda s:html.escape(str(s))
 # 掲載の受付先（フォームのURL）。空のあいだは、受付の準備中と表示する
 UKETSUKE='https://docs.google.com/forms/d/e/1FAIpQLSdbrZqWnYrMaivqZ5QtJz9TObJrJ1oMrzrBdgiDygsPDbg8zQ/viewform'
 EMP={'常勤':'FULL_TIME','パート':'PART_TIME'}
-ONC={'なし':'オンコールなし','選べる':'オンコールは選べる','あり':'オンコールあり'}
+ONC={'なし':'オンコールなし','選べる':'オンコールは選べる','応相談':'オンコール応相談（免除未確認）','要確認':'オンコール要確認','あり':'オンコールあり'}
 PREF='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split()
 # (キー, 見出し)。職業安定法の指針で欠かせない6項目と、面接でよく聞かれる条件
 MUST=[('employer','募集する会社・法人'),('employer_address','会社・法人の住所'),('contact','応募・問い合わせ先'),('duties','仕事の内容'),('workplace','働く場所'),('pay','賃金')]
@@ -111,7 +111,7 @@ def listing(js):
         cs=sorted({j['city'] for j in js if j['pref']==p})
         if cs:pl.append((p,p,p,n(lambda j:j['pref']==p),''))
         if len(cs)>1:pl+=[(f'{p}|{c}',c,p+c,n(lambda j:(j['pref'],j['city'])==(p,c)),' class="ct2"') for c in cs]
-    hint={'なし':'夜と休日の当番がない','選べる':'当番に入るかどうかを選べる','あり':'当番がある。回数と手当も載せています'}
+    hint={'なし':'夜と休日の当番がない','選べる':'当番に入るかどうかを選べる','応相談':'当番の有無は相談。免除は未確認','要確認':'当番の有無・免除は要確認','あり':'当番がある。回数と手当も載せています'}
     def field(k,lb,xs):
         ops=''.join(f'<label{c}><input type="radio" name="{k}" value="{e(v)}" data-n="{e(nm)}"><span>{e(t)}</span><small>{h}</small></label>' for v,t,nm,h,c in xs)
         return f'<div class="fi" data-k="{k}"><button type="button" class="op" aria-expanded="false" aria-controls="pop-{k}"><b>{lb}</b><span></span></button><div class="pop" id="pop-{k}" role="radiogroup" aria-label="{lb}" hidden>{ops}</div></div>'
@@ -143,7 +143,7 @@ def page(j,sample=False,js=()):
     else:
         fs=[f'<figure><img src="{town(j)}" width="840" height="800" alt="" fetchpriority="high"><span class="ima">街のイメージ。事業所の写真ではありません</span></figure>']
         if im:fs.append(f'<div class="fc a">{tmap(j,"mp",bx)}<small>働く地域</small><b>{e(c)}</b></div>')
-        fs.append(f'<div class="fc b{ {"なし":" day","選べる":" sel"}.get(on,"")}">{IC["sun" if on=="なし" else "moon"].replace("<svg ","<svg class=sy fill=none stroke=currentColor stroke-width=1.300 stroke-linecap=round stroke-linejoin=round ")}<small>夜の当番（オンコール）</small><b>{e({"なし":"なし","選べる":"入るかどうかを選べる"}.get(on) or (short(oc,18) if oc and re.search("[0-9]",oc) else "あり"))}</b></div>')
+        fs.append(f'<div class="fc b{ {"なし":" day","選べる":" sel"}.get(on,"")}">{IC["sun" if on=="なし" else "moon"].replace("<svg ","<svg class=sy fill=none stroke=currentColor stroke-width=1.300 stroke-linecap=round stroke-linejoin=round ")}<small>夜の当番（オンコール）</small><b>{e({"なし":"なし","選べる":"入るかどうかを選べる","応相談":"応相談（免除未確認）","要確認":"要確認"}.get(on) or (short(oc,18) if oc and re.search("[0-9]",oc) else "あり"))}</b></div>')
         fs.append(f'<div class="fc c">{IC["time"].replace("<svg ","<svg class=sy fill=none stroke=currentColor stroke-width=1.300 stroke-linecap=round stroke-linejoin=round ")}<small>賃金</small><b>{e(pay0(j))}</b></div>')
         ph=''.join(fs[:4] if len(fs)>3 else fs);n=len(fs)
     ht=f'<button type="button" class="ht" aria-pressed="false" aria-label="お気に入り">{HT}</button>';sr=f'<button type="button" class="sr" aria-label="このページを共有する">{IC["share"]}</button>'

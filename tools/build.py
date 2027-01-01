@@ -30,6 +30,7 @@ DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/saintcare-yokkaichi/
 DATES.update({p:'2026-12-31' for p in ['/', '/toi/', '/jobs/will-kanazawa/', '/jobs/will-kanazawa-minami/', '/jobs/will-kahoku/', '/jobs/will-yamagata/', '/jobs/cocolo-yamagata/', '/jobs/atelier-fukui/']})
 DATES.update({p:'2027-01-01' for p in ['/', '/toi/', '/jobs/tsukui-toyama/', '/jobs/tsukui-aomori/', '/jobs/tsukui-morioka/', '/jobs/ykf-momosono/', '/jobs/ykf-ikeda/']})
 DATES.update({p:'2027-01-01' for p in ['/', '/toi/', '/jobs/dune-akita/', '/jobs/dune-kochi-nishi/', '/jobs/dune-tokushima/', '/jobs/dune-saga/', '/jobs/dune-nagasaki/', '/jobs/dune-okinawa/', '/jobs/dune-kagoshima/', '/jobs/tsukui-marugame/']})
+DATES.update({p:'2027-01-01' for p in ['/', '/toi/', '/jobs/tsumugi-tottori/', '/jobs/nozomi-matsue/', '/jobs/seirankai-minamiyamaguchi/', '/jobs/ohisama-matsuyama/', '/jobs/orinas-beppu/', '/jobs/allgreen-miyakonojo/']})
 import jobs as J, style as S, toi as Q, kyuryo as K
 # --sample：見本の求人で組み立てる（確認用。公開用のフォルダへコピーしない）
 SAMPLE='--sample' in sys.argv

@@ -1,4 +1,4 @@
-/* 見た目（2026-12-27 Nori「エアビアンドビーのUIUXをちゃんと真似してる？」）。写真が主役、白い背景、角の丸いカード、浮かぶ操作ボタン。style.py のあとに読む */
+/* 見た目（2026-12-27 運営者「エアビアンドビーのUIUXをちゃんと真似してる？」）。写真が主役、白い背景、角の丸いカード、浮かぶ操作ボタン。style.py のあとに読む */
 :root{--ink:#222;--sub:#6a6a6a;--ln:#e4e4e4;--ac:#20565b;--sky:#f5f7f7;--night:#122b30;--g:clamp(24px,3.400vw,48px);--m:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;--sh:0 0 0 1px #0000000a,0 3px 10px #0000001a,0 8px 24px #0000000f}
 body{font-size:15.500px;line-height:1.850;letter-spacing:.01em}h1,h2{font-weight:700;letter-spacing:.01em}h1{font-size:clamp(26px,3.200vw,36px);line-height:1.4}h2{font-size:clamp(21px,2vw,26px);line-height:1.45;margin-top:64px}
 .go,button{border-radius:12px;background:var(--ac)}.go:hover,button:hover{background:#153f42}.k,.mi,.fm iframe{border-radius:16px}.mi{border-color:var(--ln);background:#fafafa;font-weight:500}
